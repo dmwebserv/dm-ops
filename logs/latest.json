@@ -3,11 +3,11 @@
     "id": "lwp",
     "name": "LWP Painting & Decorating",
     "url": "https://lwppaintingdecorating.co.uk",
-    "checked_at": "2026-10-04T13:35:53.756453+00:00",
+    "checked_at": "2026-10-05T16:40:27.733338+00:00",
     "status": "ok",
     "http_status": 200,
-    "response_time_ms": 408,
-    "ssl_days_left": 42,
+    "response_time_ms": 258,
+    "ssl_days_left": 41,
     "broken_links": [],
     "form_check": {
       "found": true,
@@ -19,18 +19,18 @@
     "id": "kcm",
     "name": "KCM Cleaning",
     "url": "https://kcmcleaning.co.uk",
-    "checked_at": "2026-10-04T13:35:55.193166+00:00",
+    "checked_at": "2026-10-05T16:40:28.708510+00:00",
     "status": "needs_review",
     "http_status": 200,
-    "response_time_ms": 348,
-    "ssl_days_left": 46,
+    "response_time_ms": 260,
+    "ssl_days_left": 45,
     "broken_links": [
       {
-        "url": "https://kcmcleaning.co.uk/cdn-cgi/l/email-protection#abc2c5cdc4ebc0c8c6c8c7cecac5c2c5cc85c8c485dec0",
+        "url": "https://kcmcleaning.co.uk/cdn-cgi/l/email-protection#224b4c444d6249414f414e47434c4b4c450c414d0c5749",
         "status": 404
       },
       {
-        "url": "https://kcmcleaning.co.uk/cdn-cgi/l/email-protection#224b4c444d6249414f414e47434c4b4c450c414d0c5749",
+        "url": "https://kcmcleaning.co.uk/cdn-cgi/l/email-protection#abc2c5cdc4ebc0c8c6c8c7cecac5c2c5cc85c8c485dec0",
         "status": 404
       }
     ],
