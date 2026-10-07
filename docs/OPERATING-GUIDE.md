@@ -18,7 +18,7 @@ schedule or manually via **Actions tab -> select workflow -> Run workflow**.
 | `site-checks.yml` | Twice daily, 8am and 6pm UTC | Checks each client site: uptime, SSL expiry, **domain registration expiry (RDAP)**, broken links (homepage first 30, minus links that legitimately fail automated checks - see `check_filters.py`; **plus a sitemap-driven inner-page crawl**: up to 8 pages x 15 links each), response time, and a **depth check on the enquiry form** (endpoint reachable over HTTPS, success page returns 200, `_honey` spam field present - it never submits anything). Transient fetch failures are retried before anything is declared unreachable. Maintains ONE rolling GitHub Issue: opened when something is flagged, updated only when the problem set changes (silence = nothing new), closed automatically when everything passes again. Pings `business.heartbeat_url` at the end when configured. | `logs/latest.json`, `logs/history/YYYY-MM-DDTHH-MM.json`, the rolling issue |
 | `seo-checks.yml` | Weekly, Monday 8am UTC | Scans each client's homepage for on-page SEO signals: title tag, meta description, H1 structure, image alt text, Open Graph tags, viewport meta, robots.txt/sitemap.xml presence, word count. Also runs a **Google PageSpeed Insights check** (mobile): performance score, Core Web Vitals (LCP, CLS, TBT) and page weight - needs `business.pagespeed_api_key`; without it that part is skipped with a note. | `logs/seo/latest.json`, `logs/seo/history/YYYY-MM-DD.json` |
 | `growth-report.yml` | Monthly, 1st at 9am UTC | Reads the latest SEO findings, asks Claude to pick the top 3 highest-impact actions per client in plain English. Always held for review (doubles as sales/upsell material). | `reports/{client_id}/growth-YYYY-MM.md`, `reports/_review_queue/{client_id}-growth-YYYY-MM.md` |
-| `monthly-report.yml` | Monthly, 1st at 9am UTC | Reads the last 30 days of site-check history, calculates real numbers (uptime %, avg response time, SSL days left, issues), drafts a plain-English health update, then runs two independent checks on the draft: a deterministic promise guard (`content_guard.py`, fails closed on any "will be fixed"-style phrasing) and the QC pass. Emails it (via Resend) only if nothing is anomalous and both checks pass; otherwise holds it for review. One client's failure cannot block another's report. | `reports/{client_id}/YYYY-MM.md`, sometimes `reports/_review_queue/{client_id}-YYYY-MM.md`, an outbound email |
+| `monthly-report.yml` | Monthly, 1st at 9am UTC | Reads the last 30 days of site-check history, calculates real numbers (uptime %, avg response time, SSL + domain days left, issues), drafts a plain-English health update, then runs two independent checks on the draft: a deterministic promise guard (`content_guard.py`, fails closed on any "will be fixed"-style phrasing) and the QC pass. Builds a branded PDF of the same report (`generate_pdf.py` - the email still sends without it if PDF generation fails). Emails it (via Resend, PDF attached) only if nothing is anomalous and both checks pass; otherwise holds it for review. One client's failure cannot block another's report. | `reports/{client_id}/YYYY-MM.md`, `reports/{client_id}/YYYY-MM.pdf`, sometimes `reports/_review_queue/{client_id}-YYYY-MM.md`, an outbound email |
 | `social-drafts.yml` | Monthly, 1st at 9am UTC | Fetches each client's own homepage, drafts 3 social post captions grounded in real site content. Always held for review (needs a human pass + real photos before posting - never auto-posted anywhere). | `reports/{client_id}/social-YYYY-MM.md`, `reports/_review_queue/{client_id}-social-YYYY-MM.md` |
 | `competitor-intel.yml` | Monthly, 1st at 6am UTC (ahead of the 9am reports) | Competitors belong to DM Web Services, not to individual clients. If `business.competitors` is configured in `clients.yaml`, fetches each competitor URL, diffs against the last snapshot, and - only for genuine detected changes - drafts a single internal briefing about DM Web Services' own market. Does nothing at all if no competitors are configured. | `logs/competitors/history/YYYY-MM-DD/*.txt`, `logs/competitors/latest.json`, `reports/_business/competitors-YYYY-MM.md`, `reports/_review_queue/business-competitors-YYYY-MM.md` (only when something changed) |
 | `dashboard.yml` | Weekly, Monday 7am UTC | Rebuilds a single-page console: revenue, client health, uptime history, SEO findings, competitor watch, review queue, and live pass/fail status of every workflow above (via the GitHub Actions API). | `dashboard/index.html`, `dashboard/data.json` |
@@ -85,7 +85,20 @@ is cheap to keep and expensive to lose):
 
 ## How to add a client
 
-Edit `clients.yaml`, add an entry under `clients:`:
+**Preferred: the one-command way.**
+
+```bash
+python3 scripts/add_client.py --id acme --name "Acme Roofing" \
+    --url https://acmeroofing.co.uk --contact "Jane" --email jane@acmeroofing.co.uk \
+    --care-plan          # or --monitor-only for monitoring without reports
+```
+
+Run without flags and it prompts instead. It validates the whole file before writing
+(leaving `clients.yaml.bak` behind), refuses duplicate ids, and then prints the onboarding
+checklist: monitoring confirmation, analytics tag, Search Console, Business Profile, and
+the first-report review steps. `--dry-run` shows the block without touching anything.
+
+**Manual way** (equivalent - edit `clients.yaml`, add an entry under `clients:`):
 
 ```yaml
   - id: newclient
@@ -99,6 +112,15 @@ Edit `clients.yaml`, add an entry under `clients:`:
 
 Set `care_plan: false` to keep a client monitored (site checks, SEO scans) without ever
 generating or sending reports for them.
+
+After adding a client, the first **monthly report** includes a branded PDF
+(`reports/{id}/YYYY-MM.pdf`) attached to the email - generated by `scripts/generate_pdf.py`
+from the same drafted text, in DM Web Services' minimal brand style (Inter, the dm. mark,
+#101513 accents). Regenerate any month's PDF by hand with:
+
+```bash
+python3 scripts/generate_pdf.py --client acme --month 2025-11    # or --all
+```
 
 ## How to add a competitor
 

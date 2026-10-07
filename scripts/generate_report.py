@@ -205,21 +205,29 @@ def render_email_html(body_markdown, client_name, period_label, summary):
 </body>
 </html>"""
 
-def send_email(to_email, to_name, from_email, from_name, subject, body_markdown, client_name, period_label, summary):
+def send_email(to_email, to_name, from_email, from_name, subject, body_markdown, client_name, period_label, summary, attachment_path=None):
     resend_key = os.environ.get("RESEND_API_KEY")
     if not resend_key:
         raise RuntimeError("RESEND_API_KEY not set - cannot auto-send.")
 
     html_body = render_email_html(body_markdown, client_name, period_label, summary)
+    payload = {
+        "from": f"{from_name} <{from_email}>",
+        "to": [to_email],
+        "subject": subject,
+        "html": html_body,
+    }
+    if attachment_path and os.path.exists(attachment_path):
+        import base64 as _b64
+        with open(attachment_path, "rb") as f:
+            payload["attachments"] = [{
+                "filename": os.path.basename(attachment_path),
+                "content": _b64.b64encode(f.read()).decode(),
+            }]
     resp = requests.post(
         "https://api.resend.com/emails",
         headers={"Authorization": f"Bearer {resend_key}", "Content-Type": "application/json"},
-        json={
-            "from": f"{from_name} <{from_email}>",
-            "to": [to_email],
-            "subject": subject,
-            "html": html_body,
-        },
+        json=payload,
     )
     resp.raise_for_status()
     return resp.json()
@@ -324,6 +332,18 @@ def main():
         with open(out_path, "w") as f:
             f.write(full_doc)
 
+        # Branded PDF alongside the markdown, attached to the email. Purely a
+        # bonus: if anything about it fails, the report still sends (the
+        # try/except keeps a PDF problem from ever blocking a client email).
+        pdf_path = None
+        try:
+            from generate_pdf import build_report_pdf
+            pdf_path = f"{client_dir}/{month_str}.pdf"
+            build_report_pdf(client["name"], period_label, full_doc, summary, pdf_path)
+        except Exception as e:
+            print(f"PDF generation failed for {client['name']} (sending email without it): {e}")
+            pdf_path = None
+
         if hold_reasons:
             flag_path = f"reports/_review_queue/{client['id']}-{month_str}.md"
             with open(flag_path, "w") as f:
@@ -353,6 +373,7 @@ def main():
                 client_name=client["name"],
                 period_label=period_label,
                 summary=summary,
+                attachment_path=pdf_path,
             )
             print(f"{'TEST-sent' if test_mode else 'Auto-sent'} to {send_to}: {out_path}")
         except Exception as e:
