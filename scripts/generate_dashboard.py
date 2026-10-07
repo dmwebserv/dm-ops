@@ -225,6 +225,28 @@ def compute_traffic(clients):
             "fetched_at": latest[0].get("fetched_at") if latest else None}
 
 
+def compute_reviews(clients):
+    """Google rating and review count per client, from the weekly Places pull.
+
+    Absent rather than zero, as everywhere else: a business with no rating yet,
+    or a listing we have not found, shows nothing - "0 reviews" would read as a
+    verdict on their reputation.
+    """
+    latest = load_json_safe("logs/reviews/latest.json")
+    if not latest:
+        return {}
+    out = {}
+    for e in latest:
+        if e.get("review_count") is None and e.get("rating") is None:
+            continue
+        out[e["id"]] = {
+            "rating": e.get("rating"),
+            "review_count": e.get("review_count"),
+            "note": (e.get("notes") or [None])[0],
+        }
+    return out
+
+
 def compute_competitors(business):
     """competitor_check.py's latest.json is already a flat list - competitors
     belong to the business, not to any individual client."""
@@ -523,6 +545,7 @@ def render(data):
     rev, health, hist = data["revenue"], data["health"], data["history"]
     traffic = data.get("traffic") or {"rows": [], "totals": None}
     traffic_by_id = {r["id"]: r for r in traffic["rows"]}
+    reviews = data.get("reviews") or {}
     seo, queue, comp = data["seo"], data["queue"], data["competitors"]
     runs, flags, attention = data["runs"], data["flags"], data["attention"]
     api_ok = data["api_ok"]
@@ -629,13 +652,27 @@ def render(data):
             tline = ('<div class="find" style="align-items:center; margin-top:10px">'
                      '<span class="sev sev-low">traffic</span>'
                      '<span style="opacity:.6">counting just started - figures appear once there is data worth reading</span></div>')
+        # Google rating line, when the Places pull has data for this client.
+        # Absent rather than zero, like everything else: "0 reviews" would read
+        # as a verdict on their reputation.
+        rv = reviews.get(h["id"])
+        rline = ""
+        if rv and (rv["rating"] is not None or rv["review_count"] is not None):
+            rbits = []
+            if rv["rating"] is not None:
+                rbits.append(f'{rv["rating"]} \u2605')
+            if rv["review_count"] is not None:
+                rbits.append(f'{rv["review_count"]} review{"s" if rv["review_count"] != 1 else ""}')
+            rline = ('<div class="find" style="align-items:center; margin-top:10px">'
+                     '<span class="sev sev-low">google</span>'
+                     f'<span>{" &middot; ".join(rbits)}</span></div>')
         cards += (f'<div class="card"><h3><span class="pip" style="background:{col}"></span>{esc(h["name"])}</h3>'
                   f'<a class="link" href="{esc(h["url"])}" target="_blank" rel="noopener">{esc(h["url"])}</a>'
                   f'<div class="metrics">'
                   f'<div class="metric"><div class="v">{rt}</div><div class="k">Response</div></div>'
                   f'<div class="metric"><div class="v">{ssl}</div><div class="k">Cert left</div></div>'
                   f'<div class="metric"><div class="v">{len(h["errors"])}</div><div class="k">Flags</div></div>'
-                  f'</div>{tline}{errs}</div>')
+                  f'</div>{rline}{tline}{errs}</div>')
 
     # --- sparkline ---
     spark = ""
@@ -840,6 +877,7 @@ def main():
     queue = read_review_queue()
     competitors = compute_competitors(business)
     traffic = compute_traffic(clients)
+    reviews = compute_reviews(clients)
 
     data = {
         "revenue": compute_revenue(clients, business),
@@ -849,6 +887,7 @@ def main():
         "queue": queue,
         "competitors": competitors,
         "traffic": traffic,
+        "reviews": reviews,
         "runs": runs,
         "flags": flags,
         "api_ok": bool(runs),

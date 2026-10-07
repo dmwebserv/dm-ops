@@ -85,13 +85,20 @@ Two routes. They are not exclusive; the first is a quick win and the second is t
 
 ### Route A - Places API (quick, no approval needed)
 
-Gives **rating and review count** per business. Roughly five minutes to set up once, then weekly automatic checks - a review count that jumps or a rating that slips is exactly the sort of thing worth seeing on the dashboard without hunting for it.
+Gives **rating and review count** per business, checked weekly and shown on the dashboard. The code is already written and tested (`scripts/check_reviews.py`, `reviews.yml`) - it starts working the moment the key exists, and does nothing until then.
 
-What it needs:
-1. In the same Google Cloud project as the Search Console service account, enable **Places API (New)**.
-2. Enable billing on that project (required by Google for Maps products). Cost for our usage is nil in practice - a handful of calls a month, well inside the monthly free credit.
-3. Create an API key, restrict it to Places API, and add it as the `GOOGLE_PLACES_API_KEY` GitHub secret.
-4. Send me each business's **Place ID** (I will give you a one-line way to find them, or you can use Google's Place ID Finder).
+**You do four things:**
+
+1. **Enable the API.** Go to https://console.cloud.google.com -> pick the same project you used for Search Console (or any project) -> **APIs & Services -> Library** -> search **Places API (New)** -> **Enable**. It must be the "(New)" one; the legacy Places API will not work with this code.
+2. **Turn on billing** for that project (Billing -> link a card). Google requires billing for Maps products. Cost at our scale is a rounding error - four businesses, a handful of lookups a week - and you can cap it: **Billing -> Budgets & alerts -> create a budget of GBP 5** and Google emails you long before anything unexpected.
+3. **Create an API key.** **APIs & Services -> Credentials -> Create credentials -> API key.** Then **edit the key -> API restrictions -> Restrict key -> Places API (New)** -> Save. Restricting matters: an unrestricted key that leaks can be used for anything on your bill.
+4. **Add it as a secret.** `github.com/dmwebserv/dm-ops/settings/secrets/actions` -> New repository secret -> name `GOOGLE_PLACES_API_KEY`, value = the key.
+
+That is the whole setup. **You do not need to find Place IDs** - the checker resolves each business from its name and area (already configured in `clients.yaml`), prints the resolved ID in the run log, and reports the rating and review count.
+
+**What I need from you after that:** nothing, unless the run log flags a problem. If it finds **several Google listings for one business**, it says so and lists them - that is the HWJ duplicate question answered with data, and you and I decide which listing to track from there.
+
+**If a business shows no rating at all**, that is not an error - it means Google has no reviews for it yet, and the dashboard stays silent rather than showing zero.
 
 ### Route B - Business Profile API (full picture, needs Google's approval)
 
@@ -109,8 +116,8 @@ What it needs:
 ## What I need from you
 
 1. **The claim status table above** - even "I don't know yet" is a useful answer, and I can talk you through checking all four in five minutes.
-2. **Permission to enable Places API + billing** on the existing Google Cloud project (Route A), then the API key as a secret.
-3. **The Place IDs** for the four businesses, once the API is on.
+2. **Places API (New) enabled + billing on + key created and restricted, added as `GOOGLE_PLACES_API_KEY`** (four clicks, detailed in Route A below).
+3. **Nothing else** - Place IDs are resolved automatically from the name and area. If the run log reports several matching listings for a business, we pick between them together.
 4. Optionally: whether to start the Business Profile API request now (Route B).
 
 ## Deliberately not in this doc
