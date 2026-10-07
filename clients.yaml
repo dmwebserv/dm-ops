@@ -22,7 +22,7 @@ business:
   # dash.cloudflare.com/<this-part-is-the-account-id>/... - appended after any
   # account name. The API token itself is a GitHub secret
   # (CLOUDFLARE_API_TOKEN), never a file.
-  cloudflare_account_id: ""
+  cloudflare_account_id: "74db4956977c5c5141046334fca077de"
   competitors:
     - name: "RIOT Studio"
       url: "https://riotcolchester.com/pricing"
@@ -39,7 +39,7 @@ clients:
     contact_name: "Louis"
     contact_email: "info@lwppaintingdecorating.co.uk"
     analytics:
-      site_tag: ""  # Cloudflare Web Analytics site tag (data-cf-beacon ID)
+      site_tag: "6c85c2887279403c87a46c32aca200ac"  # Cloudflare Web Analytics site tag (data-cf-beacon ID)
     notes: ""
 
   - id: kcm
@@ -49,7 +49,7 @@ clients:
     contact_name: "Kieran"
     contact_email: "info@kcmcleaning.co.uk"
     analytics:
-      site_tag: ""  # Cloudflare Web Analytics site tag (data-cf-beacon ID)
+      site_tag: "ebca8e2332074ff9a19490ee24068e4b"  # Cloudflare Web Analytics site tag (data-cf-beacon ID)
     notes: ""
 
   - id: hwj
@@ -59,7 +59,7 @@ clients:
     contact_name: "Harry"
     contact_email: "harry@hwjvalets.co.uk"
     analytics:
-      site_tag: ""  # Cloudflare Web Analytics site tag (data-cf-beacon ID)
+      site_tag: "a7f433ae23a247febf7e2ffcf8040c16"  # Cloudflare Web Analytics site tag (data-cf-beacon ID)
     notes: "Bringing HWJ properly into monitoring + reporting. care_plan set true so
       monthly drafts are generated - test_mode keeps them with Danny until confirmed. NOTE: analytics on
       this site is half-built (GA4 loader with a placeholder ID + a consent banner that
@@ -72,7 +72,7 @@ clients:
     contact_name: "Danny"
     contact_email: "danny@dmwebservices.co.uk"
     analytics:
-      site_tag: ""  # Cloudflare Web Analytics site tag (data-cf-beacon ID)
+      site_tag: "2f89fda10efd4fb687b7716e111816a6"  # Cloudflare Web Analytics site tag (data-cf-beacon ID)
     notes: "Our own site, monitored but never reported on - care_plan false keeps report
       generation off. A broken agency site is a broken shop window."
 
