@@ -21,7 +21,12 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      # always(): generate_report.py now isolates per-client failures and exits
+      # non-zero if a send failed, but every report it wrote is still on disk
+      # and must be archived. Without this, one failed send would silently
+      # discard the month's reports for the clients that succeeded.
       - name: Commit reports
+        if: always()
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"

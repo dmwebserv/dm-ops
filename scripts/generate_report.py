@@ -1,11 +1,14 @@
 import json
 import os
+import sys
 import glob
 import yaml
 import requests
 from datetime import datetime, timezone, timedelta
 from qc_review import qc_review
 from anthropic_client import call_claude
+from content_guard import find_action_promises
+from check_filters import broken_links_all_ignorable
 
 ANTHROPIC_API_KEY = os.environ["ANTHROPIC_API_KEY"]
 DAYS_BACK = 30
@@ -46,7 +49,14 @@ def summarise(records):
 
     all_errors = []
     for r in records:
+        # History still holds records from before the checker learned to ignore
+        # Cloudflare /cdn-cgi/ links (see check_filters.py). Those records say
+        # "N broken link(s) found" about a problem that never existed, so they
+        # are filtered out here rather than repeating in another report.
+        legacy_false_positive = broken_links_all_ignorable(r)
         for e in r.get("errors", []):
+            if legacy_false_positive and "broken link" in e:
+                continue
             all_errors.append({"date": r["checked_at"][:10], "issue": e})
 
     ssl_values = [r["ssl_days_left"] for r in records if r.get("ssl_days_left") is not None]
@@ -104,7 +114,7 @@ Write a short update (150-250 words) covering: what was monitored, what's workin
 
 Critical accuracy rules, these override tone:
 - The data above is automated monitoring only. It records what was DETECTED. It contains no record of any repair work.
-- Therefore never state or imply that an issue has been fixed, resolved, actioned, or taken care of. Say it "has been flagged" or "is being looked into", never that it is done.
+- Therefore never promise or imply that any work will happen, is happening, or has happened. Banned phrasing includes "will be fixed", "will be handled", "will be sorted", "being renewed", "taken care of", "ahead of expiry", and anything similar. The only permitted status wording is that something "has been flagged" or "is being looked into".
 - Never promise a specific future date, deadline, or completion time.
 - Never state a calendar date that is not given above. If told a number of days, say the number of days, do not convert it into a month or date.
 - Do not invent any figure not given above."""
@@ -208,11 +218,24 @@ def main():
     force_send_for_testing = business.get("force_send_for_testing", False)
     model = business.get("anthropic_model", "claude-sonnet-4-6")
 
+    # force_send_for_testing exists so test mode shows you the real draft even
+    # when QC or the anomaly checks would hold it back. It must never do that
+    # on a live run: with test_mode false, one stale boolean in config would
+    # silently switch off BOTH safety gates on emails that reach real clients.
+    # So forcing only has meaning inside test mode - outside it, the flag is
+    # ignored with a loud warning rather than trusted. Flip test_mode, and
+    # every gate applies again, regardless of what force is set to.
+    if force_send_for_testing and not test_mode:
+        print("WARNING: force_send_for_testing is set but test_mode is false - ignoring it. Live sends always respect QC and anomaly holds. Remove the flag from clients.yaml to silence this.")
+        force_send_for_testing = False
+
     period_label = datetime.now(timezone.utc).strftime("%B %Y")
     month_str = datetime.now(timezone.utc).strftime("%Y-%m")
 
     os.makedirs("reports", exist_ok=True)
     os.makedirs("reports/_review_queue", exist_ok=True)
+
+    send_failures = []
 
     for client in clients:
         if not client.get("care_plan"):
@@ -238,12 +261,22 @@ def main():
             f"{summary['uptime_pct']}% uptime, {len(summary['issues'])} issue{'s' if len(summary['issues']) != 1 else ''} logged.*\n"
         )
 
-        # Second opinion: an independent QC pass on the written content (em
-        # dashes, placeholders, invented figures, tone) - separate from the
-        # data-anomaly checks above. Always run it so you get the finding in
-        # the logs either way; but only let it BLOCK sending outside of test
-        # mode, so force_send_for_testing still shows you the real draft even
-        # if QC has a concern about it (useful for debugging the draft itself).
+        # Two independent checks on the written draft, on top of the
+        # data-anomaly holds above:
+        #   1. content_guard - a deterministic phrase scan. Cannot hallucinate,
+        #      never varies between runs, costs nothing. Catches the promise
+        #      phrasing that keeps leaking into drafts despite the prompt rules
+        #      (see content_guard.py for the history).
+        #   2. qc_review - a separate Claude call, genuinely skeptical but
+        #      probabilistic (KNOWLEDGE.md documents its misses).
+        # Both always run so the finding lands in the logs either way; only let
+        # them BLOCK sending outside of test mode, so force_send_for_testing
+        # still shows you the real draft even if a check has a concern about it.
+        guard_findings = find_action_promises(report_text)
+        if guard_findings:
+            print(f"Draft guard flagged {client['name']}: {guard_findings}")
+
+        qc_result = {"passed": True, "issues": []}
         if not hold_reasons:
             qc_result = qc_review(
                 draft_text=report_text,
@@ -260,8 +293,11 @@ def main():
             )
             if not qc_result["passed"]:
                 print(f"QC flagged issues for {client['name']}: {qc_result['issues']}")
-                if not force_send_for_testing:
-                    hold_reasons = [f"QC check failed: {issue}" for issue in qc_result["issues"]]
+
+        if not force_send_for_testing:
+            hold_reasons.extend(f"Draft promises or implies work: {f}" for f in guard_findings)
+            if not qc_result["passed"]:
+                hold_reasons.extend(f"QC check failed: {issue}" for issue in qc_result["issues"])
 
         client_dir = f"reports/{client['id']}"
         os.makedirs(client_dir, exist_ok=True)
@@ -284,18 +320,29 @@ def main():
             print(f"No email address available for {client['name']} - cannot auto-send, holding.")
             continue
 
-        send_email(
-            to_email=send_to,
-            to_name=contact_name,
-            from_email=from_email,
-            from_name=sender_name,
-            subject=f"{subject_prefix}{client['name']} - Website Health Update ({period_label})",
-            body_markdown=full_doc,
-            client_name=client["name"],
-            period_label=period_label,
-            summary=summary,
-        )
-        print(f"{'TEST-sent' if test_mode else 'Auto-sent'} to {send_to}: {out_path}")
+        # One client's send failing must not stop the others. Reports for the
+        # remaining clients still get written and committed; the script exits
+        # non-zero at the end so the failed send is visible in the run status.
+        try:
+            send_email(
+                to_email=send_to,
+                to_name=contact_name,
+                from_email=from_email,
+                from_name=sender_name,
+                subject=f"{subject_prefix}{client['name']} - Website Health Update ({period_label})",
+                body_markdown=full_doc,
+                client_name=client["name"],
+                period_label=period_label,
+                summary=summary,
+            )
+            print(f"{'TEST-sent' if test_mode else 'Auto-sent'} to {send_to}: {out_path}")
+        except Exception as e:
+            send_failures.append(client["id"])
+            print(f"ERROR: send failed for {client['name']} ({contact_email}): {e}")
+
+    if send_failures:
+        print(f"Finished with {len(send_failures)} send failure(s): {', '.join(send_failures)} - reports were still written and will be committed.")
+        sys.exit(1)
 
 if __name__ == "__main__":
     main()

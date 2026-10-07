@@ -49,6 +49,7 @@ def qc_review(draft_text, source_facts, contact_name, sender_name, content_type=
         rules.append(f'The greeting not using "{contact_name}" or the sign-off not using "{sender_name}" correctly.')
     rules.append("Any tone that is overly salesy, uses corporate buzzwords, or doesn't match a plain, factual, warm-but-not-fluffy style.")
     rules.append("Any factual contradiction within the draft itself (e.g. saying uptime was perfect and also saying the site was down).")
+    rules.append("Any promise or implication that work will happen, is happening, or has happened (e.g. \"will be fixed\", \"will be handled\", \"being renewed\", \"has been resolved\", \"ahead of expiry\", \"in the next few days\"). Automated monitoring cannot know that any work is planned or done, so it must never be stated. The only permitted status wording is \"has been flagged\" or \"is being looked into\".")
 
     checks_text = "\n".join(f"{i}. {rule}" for i, rule in enumerate(rules, start=1))
 
