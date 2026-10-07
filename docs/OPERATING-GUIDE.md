@@ -15,10 +15,10 @@ schedule or manually via **Actions tab -> select workflow -> Run workflow**.
 
 | Workflow file | Runs | What it does | What it produces |
 |---|---|---|---|
-| `site-checks.yml` | Daily, 8am UTC | Checks each client site: uptime, SSL expiry, broken links (same-domain, first 30), presence of a `<form>` tag, response time. Opens a GitHub Issue if anything is flagged (silence = all clear). | `logs/latest.json`, `logs/history/YYYY-MM-DD.json`, a GitHub Issue if flagged |
+| `site-checks.yml` | Daily, 8am UTC | Checks each client site: uptime, SSL expiry, broken links (same-domain, first 30, minus links that legitimately fail automated checks - see `check_filters.py`), presence of a `<form>` tag, response time. Transient fetch failures are retried before anything is declared unreachable. Maintains ONE rolling GitHub Issue: opened when something is flagged, updated only when the problem set changes (silence = nothing new), closed automatically when everything passes again. | `logs/latest.json`, `logs/history/YYYY-MM-DD.json`, the rolling issue |
 | `seo-checks.yml` | Weekly, Monday 8am UTC | Scans each client's homepage for on-page SEO signals: title tag, meta description, H1 structure, image alt text, Open Graph tags, viewport meta, robots.txt/sitemap.xml presence, word count. | `logs/seo/latest.json`, `logs/seo/history/YYYY-MM-DD.json` |
 | `growth-report.yml` | Monthly, 1st at 9am UTC | Reads the latest SEO findings, asks Claude to pick the top 3 highest-impact actions per client in plain English. Always held for review (doubles as sales/upsell material). | `reports/{client_id}/growth-YYYY-MM.md`, `reports/_review_queue/{client_id}-growth-YYYY-MM.md` |
-| `monthly-report.yml` | Monthly, 1st at 9am UTC | Reads the last 30 days of site-check history, calculates real numbers (uptime %, avg response time, SSL days left, issues), drafts a plain-English health update, runs it through QC, and either emails it (via Resend) or holds it for review if something's anomalous or QC has a real concern. | `reports/{client_id}/YYYY-MM.md`, sometimes `reports/_review_queue/{client_id}-YYYY-MM.md`, an outbound email |
+| `monthly-report.yml` | Monthly, 1st at 9am UTC | Reads the last 30 days of site-check history, calculates real numbers (uptime %, avg response time, SSL days left, issues), drafts a plain-English health update, then runs two independent checks on the draft: a deterministic promise guard (`content_guard.py`, fails closed on any "will be fixed"-style phrasing) and the QC pass. Emails it (via Resend) only if nothing is anomalous and both checks pass; otherwise holds it for review. One client's failure cannot block another's report. | `reports/{client_id}/YYYY-MM.md`, sometimes `reports/_review_queue/{client_id}-YYYY-MM.md`, an outbound email |
 | `social-drafts.yml` | Monthly, 1st at 9am UTC | Fetches each client's own homepage, drafts 3 social post captions grounded in real site content. Always held for review (needs a human pass + real photos before posting - never auto-posted anywhere). | `reports/{client_id}/social-YYYY-MM.md`, `reports/_review_queue/{client_id}-social-YYYY-MM.md` |
 | `competitor-intel.yml` | Monthly, 1st at 6am UTC (ahead of the 9am reports) | Competitors belong to DM Web Services, not to individual clients. If `business.competitors` is configured in `clients.yaml`, fetches each competitor URL, diffs against the last snapshot, and - only for genuine detected changes - drafts a single internal briefing about DM Web Services' own market. Does nothing at all if no competitors are configured. | `logs/competitors/history/YYYY-MM-DD/*.txt`, `logs/competitors/latest.json`, `reports/_business/competitors-YYYY-MM.md`, `reports/_review_queue/business-competitors-YYYY-MM.md` (only when something changed) |
 | `dashboard.yml` | Weekly, Monday 7am UTC | Rebuilds a single-page console: revenue, client health, uptime history, SEO findings, competitor watch, review queue, and live pass/fail status of every workflow above (via the GitHub Actions API). | `dashboard/index.html`, `dashboard/data.json` |
@@ -148,13 +148,25 @@ run it yourself when you've actually read what's in there.
 - **Stop reports reaching real clients without disabling anything**: set `test_mode: true`
   in `clients.yaml`. This redirects every send to `test_email` and still runs everything
   else normally - the safest way to pause output without pausing the system.
+- **`force_send_for_testing` only has any effect while `test_mode` is true.** It exists so
+  test mode can show you the real draft even when a safety check would hold it back. On a
+  live run it is now ignored (with a warning in the logs), so flipping `test_mode` off can
+  never accidentally disable the anomaly holds or the QC/guard gates on emails that reach
+  clients. Delete the flag from `clients.yaml` once you're live.
 
 ## Known limits
 
 - **QC is a probabilistic second opinion, not a guarantee.** It meaningfully reduces the
   chance of a bad report reaching a client, but a QC pass is not proof a report is correct,
   and identical drafts can pass one run and fail the next. Full detail and a concrete
-  example in `KNOWLEDGE.md`'s "QC layer notes" section.
+  example in `KNOWLEDGE.md`'s "QC layer notes" section. The deterministic `content_guard.py`
+  phrase scan sits underneath it for the specific promise/"work will happen" failure class -
+  it cannot miss, but it only covers that one class.
+- **The email speed figure is not real-user page load.** `response_time_ms` is measured
+  from a GitHub Actions runner (a datacentre, not the client's visitors and not their
+  region), and it is server response time, not full page load. Treat it as a directional
+  health signal ("the server answers quickly"), not a Core Web Vitals substitute. Real-user
+  timing would need the analytics layer (RUM), which is on the roadmap.
 - **Site monitoring records detection, not repair.** `site-checks.yml` tells you a link is
   broken or SSL is expiring; nothing in this system fixes anything. Reports are written to
   never imply otherwise (they say an issue "has been flagged", never that it's "resolved").
