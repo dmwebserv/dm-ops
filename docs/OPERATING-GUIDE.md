@@ -8,7 +8,7 @@ For brand standards, business context, and technical conventions (how config is
 structured, writing style rules, lessons learned from past bugs), see `KNOWLEDGE.md` -
 this guide doesn't repeat that, it links to it.
 
-## The seven systems
+## The nine systems
 
 All of these are GitHub Actions workflows in `.github/workflows/`, runnable on their
 schedule or manually via **Actions tab -> select workflow -> Run workflow**.
@@ -23,9 +23,9 @@ schedule or manually via **Actions tab -> select workflow -> Run workflow**.
 | `social-drafts.yml` | Monthly, 1st at 9am UTC | Fetches each client's own homepage, drafts 3 social post captions grounded in real site content. Always held for review (needs a human pass + real photos before posting - never auto-posted anywhere). | `reports/{client_id}/social-YYYY-MM.md`, `reports/_review_queue/{client_id}-social-YYYY-MM.md` |
 | `competitor-intel.yml` | Monthly, 1st at 6am UTC (ahead of the 9am reports) | Competitors belong to DM Web Services, not to individual clients. If `business.competitors` is configured in `clients.yaml`, fetches each competitor URL, diffs against the last snapshot, and - only for genuine detected changes - drafts a single internal briefing about DM Web Services' own market. Does nothing at all if no competitors are configured. | `logs/competitors/history/YYYY-MM-DD/*.txt`, `logs/competitors/latest.json`, `reports/_business/competitors-YYYY-MM.md`, `reports/_review_queue/business-competitors-YYYY-MM.md` (only when something changed) |
 | `search-console.yml` | Weekly, Monday 6:30am UTC | Search performance (clicks, impressions, average position, top queries and pages) for clients with a `search_console.property` set in clients.yaml. Weekly, not daily: Search Console keeps 16 months of history, so nothing is lost by pulling slowly. Auth is a Google service account shared on each property; the key lives in the `GSC_SERVICE_ACCOUNT_JSON` secret. See `docs/SEARCH-CONSOLE-SETUP.md`. | `logs/search-console/history/<timestamp>.json`, `logs/search-console/latest.json` |
-| `dashboard.yml` | Weekly, Monday 7am UTC | Rebuilds a single-page console: revenue, client health, uptime history, SEO findings, competitor watch, review queue, and live pass/fail status of every workflow above (via the GitHub Actions API). | `dashboard/index.html`, `dashboard/data.json` |
+| `dashboard.yml` | Weekly, Monday 7am UTC | Rebuilds a single-page console: revenue, client health, uptime history, SEO findings, competitor watch, review queue, **traffic (visits/page views/enquiries per client, from the archived Cloudflare snapshots)**, and live pass/fail status of every workflow above (via the GitHub Actions API). | `dashboard/index.html`, `dashboard/data.json` |
 
-There's an eighth workflow, `claude.yml`, which is not part of the business automation -
+There's a tenth workflow, `claude.yml`, which is not part of the business automation -
 it's what runs when you `@claude` an issue or PR comment, i.e. how this whole system gets
 built and fixed. It has no schedule; it fires on `issue_comment`, `pull_request_review_comment`,
 and `issues: opened/assigned`.
@@ -168,7 +168,7 @@ run it yourself when you've actually read what's in there.
   `clients.yaml`. Site checks and SEO scans keep running; no reports, emails, or social
   drafts get generated for them.
 - **Stop monitoring a client entirely**: remove their entry from `clients.yaml`.
-- **Stop everything at once**: disable all seven scheduled workflows individually (there's
+- **Stop everything at once**: disable all nine scheduled workflows individually (there's
   no single kill switch - each is a separate Actions toggle). `claude.yml` is unaffected by
   this since it's not on a schedule; disable it separately if you also want to stop `@claude`
   responding to issues/PRs.
@@ -244,7 +244,7 @@ run it yourself when you've actually read what's in there.
 
 At the current scale (2 care-plan clients, competitor tracking off):
 
-- **GitHub Actions**: free - all seven workflows combined run only a few minutes a month
+- **GitHub Actions**: free - all nine workflows combined run only a few minutes a month
   (daily site checks are the bulk of it, at roughly a minute each), well inside the free
   tier for a private repo.
 - **Anthropic API**: roughly a dozen short Claude calls a month (report/growth/social
