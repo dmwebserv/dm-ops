@@ -1,8 +1,8 @@
 {
   "revenue": {
-    "care_plan_clients": 2,
-    "total_clients": 2,
-    "mrr": 60
+    "care_plan_clients": 3,
+    "total_clients": 4,
+    "mrr": 90
   },
   "health": [
     {
@@ -10,37 +10,49 @@
       "name": "LWP Painting & Decorating",
       "url": "https://lwppaintingdecorating.co.uk",
       "status": "ok",
-      "ssl_days_left": 42,
-      "response_ms": 408,
+      "ssl_days_left": 39,
+      "response_ms": 136,
       "errors": [],
-      "checked_at": "2026-10-04T13:35:53.756453+00:00"
+      "checked_at": "2026-10-07T14:58:06.141387+00:00"
     },
     {
       "id": "kcm",
       "name": "KCM Cleaning",
       "url": "https://kcmcleaning.co.uk",
       "status": "needs_review",
-      "ssl_days_left": 46,
-      "response_ms": 348,
+      "ssl_days_left": 43,
+      "response_ms": 104,
       "errors": [
         "2 broken link(s) found"
       ],
-      "checked_at": "2026-10-04T13:35:55.193166+00:00"
+      "checked_at": "2026-10-07T14:58:06.867615+00:00"
+    },
+    {
+      "id": "hwj",
+      "name": "HWJ Valets",
+      "url": "https://hwjvalets.co.uk",
+      "status": "no_data",
+      "ssl_days_left": null,
+      "response_ms": null,
+      "errors": [],
+      "checked_at": null
+    },
+    {
+      "id": "dmws",
+      "name": "DM Web Services",
+      "url": "https://dmwebservices.co.uk",
+      "status": "no_data",
+      "ssl_days_left": null,
+      "response_ms": null,
+      "errors": [],
+      "checked_at": null
     }
   ],
   "history": {
-    "days": 29,
-    "checks": 58,
+    "days": 30,
+    "checks": 60,
     "uptime_pct": 100.0,
     "daily": [
-      {
-        "date": "2026-09-06",
-        "pct": 100.0
-      },
-      {
-        "date": "2026-09-07",
-        "pct": 100.0
-      },
       {
         "date": "2026-09-08",
         "pct": 100.0
@@ -148,6 +160,18 @@
       {
         "date": "2026-10-04",
         "pct": 100.0
+      },
+      {
+        "date": "2026-10-05",
+        "pct": 100.0
+      },
+      {
+        "date": "2026-10-06",
+        "pct": 100.0
+      },
+      {
+        "date": "2026-10-07",
+        "pct": 100.0
       }
     ]
   },
@@ -165,7 +189,8 @@
       ],
       "low": [],
       "total": 1,
-      "checked_at": "2026-09-28T16:35:05.411843+00:00"
+      "performance": null,
+      "checked_at": "2026-10-05T16:56:12.425816+00:00"
     },
     {
       "id": "kcm",
@@ -180,7 +205,8 @@
       ],
       "low": [],
       "total": 1,
-      "checked_at": "2026-09-28T16:35:05.791597+00:00"
+      "performance": null,
+      "checked_at": "2026-10-05T16:56:13.433354+00:00"
     }
   ],
   "competitors": {
@@ -220,55 +246,60 @@
       }
     ]
   },
-  "runs": {
-    "claude.yml": {
-      "state": "success",
-      "when": "2026-08-01T22:55:16Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/30722280985"
-    },
-    "competitor-intel.yml": {
-      "state": "success",
-      "when": "2026-10-01T12:54:25Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/36864872988"
-    },
-    "dashboard.yml": {
-      "state": "in_progress",
-      "when": "2026-10-05T15:38:49Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/37334493022"
-    },
-    "growth-report.yml": {
-      "state": "success",
-      "when": "2026-10-01T15:59:20Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/36888420740"
-    },
-    "monthly-report.yml": {
-      "state": "success",
-      "when": "2026-10-01T16:01:17Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/36888625383"
-    },
-    "seo-checks.yml": {
-      "state": "success",
-      "when": "2026-09-28T16:35:10Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/36452069274"
-    },
-    "site-checks.yml": {
-      "state": "success",
-      "when": "2026-10-04T13:36:01Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/37206179185"
-    },
-    "social-drafts.yml": {
-      "state": "success",
-      "when": "2026-10-01T15:48:46Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/36887051590"
-    }
+  "traffic": {
+    "rows": [
+      {
+        "id": "lwp",
+        "name": "LWP Painting & Decorating",
+        "live": false,
+        "coverage_days": 0,
+        "pageviews": 0,
+        "visits": null,
+        "enquiries": 0,
+        "notes": []
+      },
+      {
+        "id": "kcm",
+        "name": "KCM Cleaning",
+        "live": false,
+        "coverage_days": 0,
+        "pageviews": 0,
+        "visits": null,
+        "enquiries": 0,
+        "notes": []
+      },
+      {
+        "id": "hwj",
+        "name": "HWJ Valets",
+        "live": false,
+        "coverage_days": 0,
+        "pageviews": 0,
+        "visits": null,
+        "enquiries": 0,
+        "notes": []
+      },
+      {
+        "id": "dmws",
+        "name": "DM Web Services",
+        "live": false,
+        "coverage_days": 0,
+        "pageviews": 0,
+        "visits": null,
+        "enquiries": 0,
+        "notes": []
+      }
+    ],
+    "totals": null,
+    "fetched_at": "2026-10-07T22:53:03.666481+00:00"
   },
+  "runs": {},
   "flags": {
     "test_mode": true,
     "force_send": true,
     "from_email": "updates@updates.dmwebservices.co.uk",
     "test_email": "danny@dmwebservices.co.uk"
   },
-  "api_ok": true,
+  "api_ok": false,
   "attention": [
     {
       "weight": 0,
