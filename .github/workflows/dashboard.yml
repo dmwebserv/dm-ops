@@ -13,6 +13,10 @@ permissions:
 jobs:
   dashboard:
     runs-on: ubuntu-latest
+    # Passed through at job level so the deploy step's `if` can test whether the
+    # token exists - a step's own env block is not visible to its `if`.
+    env:
+      CF_PAGES_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -22,6 +26,31 @@ jobs:
       - run: python scripts/generate_dashboard.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Always attach the built page to the run, so there is a one-click way to
+      # download and open it without any hosting setup. See docs/DASHBOARD.md.
+      - name: Upload dashboard artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard
+          path: |
+            dashboard/index.html
+            dashboard/data.json
+          retention-days: 90
+      # Optional: publish to Cloudflare Pages behind Cloudflare Access, giving a
+      # bookmarkable URL (docs/DASHBOARD.md, Option 3). Skipped entirely until
+      # the CLOUDFLARE_PAGES_API_TOKEN secret exists, so nothing breaks without it.
+      # The dashboard holds MRR and client details - it must never be public.
+      - name: Publish to Cloudflare Pages (optional)
+        if: env.CF_PAGES_TOKEN != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN }}
+        run: |
+          # The account ID is not a secret (it is in every dashboard URL) and is
+          # already in clients.yaml, so no extra secret to create.
+          export CLOUDFLARE_ACCOUNT_ID=$(python3 -c "import yaml;print(yaml.safe_load(open('clients.yaml'))['business']['cloudflare_account_id'])")
+          # Creates the project on first run, harmlessly no-ops after that.
+          npx --yes wrangler pages project create dm-ops-dashboard --production-branch=main || true
+          npx --yes wrangler pages deploy dashboard --project-name=dm-ops-dashboard --branch=main --commit-dirty=true
       - name: Commit dashboard
         run: |
           git config user.name "github-actions"

@@ -8,7 +8,7 @@ For brand standards, business context, and technical conventions (how config is
 structured, writing style rules, lessons learned from past bugs), see `KNOWLEDGE.md` -
 this guide doesn't repeat that, it links to it.
 
-## The nine systems
+## The ten systems
 
 All of these are GitHub Actions workflows in `.github/workflows/`, runnable on their
 schedule or manually via **Actions tab -> select workflow -> Run workflow**.
@@ -23,9 +23,10 @@ schedule or manually via **Actions tab -> select workflow -> Run workflow**.
 | `social-drafts.yml` | Monthly, 1st at 9am UTC | Fetches each client's own homepage, drafts 3 social post captions grounded in real site content. Always held for review (needs a human pass + real photos before posting - never auto-posted anywhere). | `reports/{client_id}/social-YYYY-MM.md`, `reports/_review_queue/{client_id}-social-YYYY-MM.md` |
 | `competitor-intel.yml` | Monthly, 1st at 6am UTC (ahead of the 9am reports) | Competitors belong to DM Web Services, not to individual clients. If `business.competitors` is configured in `clients.yaml`, fetches each competitor URL, diffs against the last snapshot, and - only for genuine detected changes - drafts a single internal briefing about DM Web Services' own market. Does nothing at all if no competitors are configured. | `logs/competitors/history/YYYY-MM-DD/*.txt`, `logs/competitors/latest.json`, `reports/_business/competitors-YYYY-MM.md`, `reports/_review_queue/business-competitors-YYYY-MM.md` (only when something changed) |
 | `search-console.yml` | Weekly, Monday 6:30am UTC | Search performance (clicks, impressions, average position, top queries and pages) for clients with a `search_console.property` set in clients.yaml. Weekly, not daily: Search Console keeps 16 months of history, so nothing is lost by pulling slowly. Auth is a Google service account shared on each property; the key lives in the `GSC_SERVICE_ACCOUNT_JSON` secret. See `docs/SEARCH-CONSOLE-SETUP.md`. | `logs/search-console/history/<timestamp>.json`, `logs/search-console/latest.json` |
-| `dashboard.yml` | Weekly, Monday 7am UTC | Rebuilds a single-page console: revenue, client health, uptime history, SEO findings, competitor watch, review queue, **traffic (visits/page views/enquiries per client, from the archived Cloudflare snapshots)**, and live pass/fail status of every workflow above (via the GitHub Actions API). | `dashboard/index.html`, `dashboard/data.json` |
+| `reviews.yml` | Weekly, Monday 6:45am UTC | Google rating and review count per client via the Places API (New) - see `docs/GOOGLE-BUSINESS-PROFILE.md`. Place IDs are resolved by text search from name + area unless pinned in `clients.yaml`; several matching listings are reported rather than guessed between. Needs the `GOOGLE_PLACES_API_KEY` secret; absent, it logs "nothing to fetch" and exits 0. | `logs/reviews/history/<timestamp>.json`, `logs/reviews/latest.json` |
+| `dashboard.yml` | Weekly, Monday 7am UTC | Rebuilds a single-page console (see **docs/DASHBOARD.md** for how to view it - it is a private repo, so GitHub will not render the HTML for you): revenue, client health, uptime history, SEO findings, competitor watch, review queue, **traffic (visits/page views/enquiries per client, from the archived Cloudflare snapshots)**, and live pass/fail status of every workflow above (via the GitHub Actions API). | `dashboard/index.html`, `dashboard/data.json` |
 
-There's a tenth workflow, `claude.yml`, which is not part of the business automation -
+There's an eleventh workflow, `claude.yml`, which is not part of the business automation -
 it's what runs when you `@claude` an issue or PR comment, i.e. how this whole system gets
 built and fixed. It has no schedule; it fires on `issue_comment`, `pull_request_review_comment`,
 and `issues: opened/assigned`.
@@ -72,6 +73,7 @@ is cheap to keep and expensive to lose):
 
 | Secret / service | Used by | What breaks if it fails |
 |---|---|---|
+| `GOOGLE_PLACES_API_KEY` (GitHub secret) | `check_reviews.py` | A Places API (New) key, restricted to Places API (New) in the Cloud console, on a project with billing enabled. Absent: rating/review lines simply do not appear anywhere. Google errors are translated into the fix ("API not enabled", "key rejected", "quota exceeded") rather than failing silently. |
 | `GSC_SERVICE_ACCOUNT_JSON` (GitHub secret) | `fetch_search_console.py` | Raw JSON or base64 of a Google service account key. Absent: the script logs "nothing to fetch" and exits 0, so the workflow is green and the report simply has no search section. A property not shared with the service account is noted per-client and does not fail the run. |
 | `ANTHROPIC_API_KEY` (GitHub secret) | `generate_report.py`, `generate_growth_report.py`, `generate_social_drafts.py`, `generate_competitor_report.py`, `qc_review.py` (used by all four) | Any of these scripts fails immediately and loudly (uncaught API error) - no partial or garbled report is ever written, because the "commit" step in each workflow only runs if the drafting step succeeded. Worst case: that month's report/briefing simply doesn't get generated until the key is fixed and the workflow re-run (manually, via workflow_dispatch - it won't retry itself). The model ID itself (`business.anthropic_model` in `clients.yaml`) is a separate failure mode from the key - see Troubleshooting below. |
 | `RESEND_API_KEY` (GitHub secret) | `generate_report.py` only, for the actual send | If this is bad, the email send raises and crashes `generate_report.py` - but this can happen *after* some clients in the loop were already drafted successfully in that run. Because the failure aborts the whole script, the commit step is skipped entirely, so **no client's report is committed that run**, not just the one that failed to send. Re-run once the key is fixed. |
@@ -168,7 +170,7 @@ run it yourself when you've actually read what's in there.
   `clients.yaml`. Site checks and SEO scans keep running; no reports, emails, or social
   drafts get generated for them.
 - **Stop monitoring a client entirely**: remove their entry from `clients.yaml`.
-- **Stop everything at once**: disable all nine scheduled workflows individually (there's
+- **Stop everything at once**: disable all ten scheduled workflows individually (there's
   no single kill switch - each is a separate Actions toggle). `claude.yml` is unaffected by
   this since it's not on a schedule; disable it separately if you also want to stop `@claude`
   responding to issues/PRs.
@@ -244,7 +246,7 @@ run it yourself when you've actually read what's in there.
 
 At the current scale (2 care-plan clients, competitor tracking off):
 
-- **GitHub Actions**: free - all nine workflows combined run only a few minutes a month
+- **GitHub Actions**: free - all ten workflows combined run only a few minutes a month
   (daily site checks are the bulk of it, at roughly a minute each), well inside the free
   tier for a private repo.
 - **Anthropic API**: roughly a dozen short Claude calls a month (report/growth/social

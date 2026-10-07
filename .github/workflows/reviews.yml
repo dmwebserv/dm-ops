@@ -1,0 +1,49 @@
+name: Reviews
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Weekly, Monday 6:45am UTC - between the Search Console pull (6:30) and
+    # the dashboard rebuild (7:00), so the dashboard is always built from
+    # complete data. Weekly is plenty: ratings move slowly, and the free
+    # Places quota is monthly.
+    - cron: '45 6 * * 1'
+
+permissions:
+  contents: write
+
+jobs:
+  reviews:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pyyaml requests
+      # Rating and review count per client from the Places API (New). The key
+      # lives in the GOOGLE_PLACES_API_KEY secret, restricted to Places API in
+      # the Cloud console. Absent: logs "nothing to fetch" and exits 0, so the
+      # workflow is green and nothing downstream breaks.
+      # Place IDs: clients with one configured use it directly; the rest are
+      # resolved by text search from name + area, and the resolved ID is printed
+      # in the run log to paste into clients.yaml.
+      - run: python scripts/check_reviews.py
+        env:
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+      - name: Commit reviews
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add logs/reviews/
+          git diff --staged --quiet || git commit -m "Update reviews"
+          for attempt in 1 2 3; do
+            git push && break
+            echo "Push rejected (attempt $attempt/3) - fetching and rebasing onto origin/main"
+            git fetch origin main
+            git rebase origin/main
+            if [ "$attempt" = "3" ]; then
+              echo "::error::git push failed after 3 attempts"
+              exit 1
+            fi
+          done

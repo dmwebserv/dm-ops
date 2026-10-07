@@ -136,6 +136,22 @@ def load_search_console(client_id):
     }
 
 
+def load_reviews(client_id):
+    """Current Google rating and review count, or None when there is nothing
+    real to say. Absent, never zero - the same rule as every other section."""
+    path = "logs/reviews/latest.json"
+    if not os.path.exists(path):
+        return None
+    try:
+        rows = json.load(open(path))
+    except (json.JSONDecodeError, OSError):
+        return None
+    row = next((r for r in rows if r.get("id") == client_id), None)
+    if not row or (row.get("rating") is None and row.get("review_count") is None):
+        return None
+    return {"rating": row.get("rating"), "review_count": row.get("review_count")}
+
+
 def summarise(records):
     if not records:
         return None
@@ -277,6 +293,21 @@ def draft_report(client_name, contact_name, sender_name, summary, period_label, 
     # Search Console - what people typed to find the site. Folded into the
     # visitor paragraph rather than given its own heading: to a business owner
     # "how they found you" and "that they found you" are one story.
+    rv = summary.get("reviews")
+    if rv:
+        bits = []
+        if rv.get("rating") is not None:
+            bits.append(f"- Current Google rating: {rv['rating']} out of 5")
+        if rv.get("review_count") is not None:
+            bits.append(f"- Number of Google reviews: {rv['review_count']}")
+        if bits:
+            visitors_block += "\nGoogle reviews:\n" + "\n".join(bits) + "\n"
+            visitors_rules += (
+                "- If you mention the Google rating, state it as a fact in a few words (for example "
+                "\"you are on 4.9 stars from 23 reviews\"). Do not advise the client to seek more reviews, "
+                "do not suggest anything is being done about them, and never invent a number.\n"
+            )
+
     sc = summary.get("search")
     if sc:
         lines = [
@@ -589,6 +620,7 @@ def main():
         # this client has no meaningful analytics yet - see load_analytics().
         summary["analytics"] = load_analytics(client["id"])
         summary["search"] = load_search_console(client["id"])
+        summary["reviews"] = load_reviews(client["id"])
         summary["logo_url"] = client.get("logo_url") or ""
         if summary["analytics"]:
             a = summary["analytics"]
