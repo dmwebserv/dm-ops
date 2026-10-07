@@ -15,7 +15,7 @@ schedule or manually via **Actions tab -> select workflow -> Run workflow**.
 
 | Workflow file | Runs | What it does | What it produces |
 |---|---|---|---|
-| `site-checks.yml` | Daily, 8am UTC | Checks each client site: uptime, SSL expiry, **domain registration expiry (RDAP)**, broken links (same-domain, first 30, minus links that legitimately fail automated checks - see `check_filters.py`), response time, and a **depth check on the enquiry form** (endpoint reachable over HTTPS, success page returns 200 - it never submits anything). Transient fetch failures are retried before anything is declared unreachable. Maintains ONE rolling GitHub Issue: opened when something is flagged, updated only when the problem set changes (silence = nothing new), closed automatically when everything passes again. Optionally pings `business.heartbeat_url` at the end (see the heartbeat row below). | `logs/latest.json`, `logs/history/YYYY-MM-DD.json`, the rolling issue |
+| `site-checks.yml` | Twice daily, 8am and 6pm UTC | Checks each client site: uptime, SSL expiry, **domain registration expiry (RDAP)**, broken links (homepage first 30, minus links that legitimately fail automated checks - see `check_filters.py`; **plus a sitemap-driven inner-page crawl**: up to 8 pages x 15 links each), response time, and a **depth check on the enquiry form** (endpoint reachable over HTTPS, success page returns 200, `_honey` spam field present - it never submits anything). Transient fetch failures are retried before anything is declared unreachable. Maintains ONE rolling GitHub Issue: opened when something is flagged, updated only when the problem set changes (silence = nothing new), closed automatically when everything passes again. Pings `business.heartbeat_url` at the end when configured. | `logs/latest.json`, `logs/history/YYYY-MM-DDTHH-MM.json`, the rolling issue |
 | `seo-checks.yml` | Weekly, Monday 8am UTC | Scans each client's homepage for on-page SEO signals: title tag, meta description, H1 structure, image alt text, Open Graph tags, viewport meta, robots.txt/sitemap.xml presence, word count. Also runs a **Google PageSpeed Insights check** (mobile): performance score, Core Web Vitals (LCP, CLS, TBT) and page weight - needs `business.pagespeed_api_key`; without it that part is skipped with a note. | `logs/seo/latest.json`, `logs/seo/history/YYYY-MM-DD.json` |
 | `growth-report.yml` | Monthly, 1st at 9am UTC | Reads the latest SEO findings, asks Claude to pick the top 3 highest-impact actions per client in plain English. Always held for review (doubles as sales/upsell material). | `reports/{client_id}/growth-YYYY-MM.md`, `reports/_review_queue/{client_id}-growth-YYYY-MM.md` |
 | `monthly-report.yml` | Monthly, 1st at 9am UTC | Reads the last 30 days of site-check history, calculates real numbers (uptime %, avg response time, SSL days left, issues), drafts a plain-English health update, then runs two independent checks on the draft: a deterministic promise guard (`content_guard.py`, fails closed on any "will be fixed"-style phrasing) and the QC pass. Emails it (via Resend) only if nothing is anomalous and both checks pass; otherwise holds it for review. One client's failure cannot block another's report. | `reports/{client_id}/YYYY-MM.md`, sometimes `reports/_review_queue/{client_id}-YYYY-MM.md`, an outbound email |
@@ -178,6 +178,16 @@ run it yourself when you've actually read what's in there.
   redirects to the authoritative registry). All the current client domains (.co.uk,
   .com) publish it, but a registry that doesn't would simply show no data rather than a
   false warning - absence of a number is not a finding.
+- **The inner-page crawl is capped, not exhaustive.** It walks up to 8 pages listed in
+  the site's sitemap.xml and checks up to 15 links on each: the pages a sitemap names are
+  the pages that matter, but a broken link deep inside a gallery page may still be
+  missed. Increase `CRAWL_MAX_PAGES` / `CRAWL_MAX_LINKS_PER_PAGE` in `check_sites.py` if
+  runtime allows. A site with no sitemap gets no crawl (the weekly SEO scan reports the
+  missing sitemap separately).
+- **Uptime figures now come from twice-daily samples.** The monthly report counts every
+  run (roughly 60 a month rather than 30), so a site that breaks at lunchtime and is
+  fixed by evening can no longer pass unnoticed as a perfect month - and equally, the
+  percentage is aggregated from more, smaller samples, not a change in the site itself.
 - **Site monitoring records detection, not repair.** `site-checks.yml` tells you a link is
   broken or SSL is expiring; nothing in this system fixes anything. Reports are written to
   never imply otherwise (they say an issue "has been flagged", never that it's "resolved").

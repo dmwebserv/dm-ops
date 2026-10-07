@@ -3,7 +3,12 @@ name: Site Checks
 on:
   workflow_dispatch:
   schedule:
+    # Twice daily. A single morning check can only ever prove "it was up at
+    # 8am" - a second evening run doubles the resolution of the uptime figure
+    # and covers a site that breaks after lunch. Runs are stored per time now
+    # (logs/history/YYYY-MM-DDTHH-MM.json), so the two never overwrite.
     - cron: '0 8 * * *'
+    - cron: '0 18 * * *'
 
 permissions:
   contents: write
