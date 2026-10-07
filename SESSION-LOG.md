@@ -42,13 +42,14 @@ Ground rules:
 |---|---|
 | Site monitoring | Twice daily (8am + 6pm UTC): uptime, SSL expiry, domain expiry (RDAP), homepage links, sitemap inner-page crawl, form depth (endpoint + success page + honeypot), response time. Retries before alarming. One rolling GitHub issue, auto-closes when clear. |
 | SEO scan | Weekly: title/meta/H1/alt/OG/viewport/robots/sitemap/word count **plus Google PageSpeed** (mobile score, LCP, CLS, TBT, page weight) - needs `business.pagespeed_api_key` (set). |
-| Monthly report | Claude-drafted, guest by Danny, checked by a deterministic promise guard + a QC pass, emailed via Resend with a **branded PDF attached**. Holds for review on anomalies. |
+| Monthly report | Claude-drafted in a talk-to-them tone (PR #103), guest by Danny, checked by a deterministic promise guard + a QC pass, emailed via Resend with a **branded PDF attached**. Holds for review on anomalies. |
 | Analytics | Cloudflare Web Analytics (cookieless). Daily pull at 9am into `logs/analytics/`. Report gains a "Your visitors" section: visits, page views, top pages, sources, devices, **enquiries** (success-page views), and month-on-month once two periods exist. Honest by design: no figures at all until a client has a site_tag and 5+ days of data (never a false zero). **Waiting on the Cloudflare account + API token.** |
 | Dashboard | Weekly rebuild: revenue, client health, uptime sparkline (per-day), SEO findings **+ PageSpeed strip**, competitors, review queue, workflow status. |
 | Heartbeat | `business.heartbeat_url` pinged after each successful check run (healthchecks.io). |
 | Onboarding | `python3 scripts/add_client.py ...` adds a client + prints the full checklist. |
 | Client logos | `assets/client-logos/<client_id>.png` appears beside the client name in the PDF header and in the email (`logo_url` in clients.yaml, hosted on the client's own site because mail clients strip embedded images). Trimmed and capped at 256px. Missing file = no logo, never an error. |
 | Cloudflare setup | `python3 scripts/setup_cloudflare_analytics.py` creates missing Web Analytics sites via API and writes the site tags into `clients.yaml` (validates + backs up; `--dry-run` to preview). Danny's side is written up in `docs/CLOUDFLARE-SETUP.md`. |
+| Uptime strip | Day-by-day blocks under the email stats: green = every check passed, amber = some failed, red = unreachable. Only shown at 5+ days of data; the caption never over-claims. |
 | Clients configured | `lwp` (care plan), `kcm` (care plan), `hwj` (care plan, recent), `dmws` (monitoring only, no reports). |
 | Test mode | **ON** - all emails go to Danny. Nothing reaches clients until explicitly switched. |
 
@@ -60,6 +61,7 @@ Ground rules:
 
 | Date | Change | Notes |
 |---|---|---|
+| 7 Oct 26 | **Warmer email + day-by-day uptime strip** (PR #103) | Prompt rewritten for a human voice: open with the useful sentence, spoken headings, skip empty sections, no corporate filler. Every accuracy rule kept verbatim. Strip is a table of coloured cells, not a drawn sparkline, because mail clients strip SVG and block remote images. Sample in the workspace previews folder for Danny to approve. |
 | 7 Oct 26 | **Logos in the PDF and email + one-command Cloudflare setup** (PR #101) | Logo beside the client name: PDF from `assets/client-logos/`, email from the client's hosted `logo_url`. Four logos pulled from the client sites and verified reachable. `setup_cloudflare_analytics.py` tested against a mocked API (reuses existing sites, creates missing, writes tags, comments preserved). |
 | 7 Oct 26 | **Cloudflare setup walkthrough** (PR #102) | `docs/CLOUDFLARE-SETUP.md`: Danny's part is account + four hostnames + API token + account ID, then hand over two values. Records why the snippets are manual (IONOS DNS + GitHub Pages, not proxied), the 10-site free limit vs our 4, and what happens after. |
 | 7 Oct 26 | **Ghost PR #100** | The analytics work had merged into its own branch, not `main`; re-verified and merged properly at 20:23. `main` now holds `fetch_analytics.py`, `analytics.yml` and the visitor reporting. |
@@ -95,10 +97,9 @@ Ground rules:
 5. Remaining: dashboard traffic strip; merge #7 (hwj GA4 retirement, already open).
 
 ### Then
-6. **Warmer monthly email** - prompt + template rewrite; show Danny a sample before it goes live.
-7. **Uptime sparkline** in the email (folds into the redesign).
-8. **Search Console** - verification + service account; clicks/impressions/queries into the same email section.
-9. **Google Business Profile** - per-client claim/verify checklist + API access request.
+6. ~~Warmer monthly email + uptime sparkline~~ - delivered in PR #103; Danny to approve the sample tone.
+7. **Search Console** - verification + service account; clicks/impressions/queries into the same email section.
+8. **Google Business Profile** - per-client claim/verify checklist + API access request.
 
 ### Studio backlog (smaller)
 - Client sitemaps list only 2 pages each - adding real pages improves crawl + SEO (do in the client-site repos).
@@ -115,7 +116,8 @@ Ground rules:
 | 1 | Cloudflare account (free) + API token: Account > Web Analytics:Edit + Account Analytics:Read | Enables Web Analytics for all client sites and lets the daily pull read them | **Waiting** |
 | 2 | Restrict the PageSpeed API key to the PageSpeed API in Google Cloud console | Hardening (optional) | Not started |
 | 3 | ~~Get client logos~~ | Logos found in the sites themselves and honoured in PR #101 | **Done** |
-| 3b | Merge PR #101 (logos + CF setup), PR #102 (walkthrough), PR #7 (hwj GA4) | Review | **Waiting** |
+| 3b | Merge PR #101 (logos + CF setup), PR #102 (walkthrough), PR #103 (warmer email), PR #7 (hwj GA4) | Review | **Waiting** |
+| 3c | Read the warmer email sample (workspace `previews/sample-email-warmer.html`) and approve the tone | Once approved it applies to every future draft | **Waiting** |
 | 4 | Search Console properties + access for each client | Later phase | Not started |
 
 ---
