@@ -187,6 +187,44 @@ def compute_seo(clients):
     return rows
 
 
+def compute_traffic(clients):
+    """Visitor figures from the archived Cloudflare snapshots, per client.
+
+    Same honesty rule as the client-facing report: coverage_days below 1 means
+    "no data yet", never "0 visitors". Danny reads this dashboard to judge
+    whether a client site is doing anything, and a false zero would be worse
+    here than anywhere - it is the number he would act on.
+    """
+    latest = load_json_safe("logs/analytics/latest.json")
+    if not latest:
+        return {"rows": [], "totals": None, "fetched_at": None}
+    by_id = {e["id"]: e for e in latest}
+    rows = []
+    totals = {"visits": 0, "pageviews": 0, "enquiries": 0, "live": 0}
+    for c in clients:
+        e = by_id.get(c["id"])
+        if not e:
+            continue
+        coverage = e.get("coverage_days") or 0
+        row = {
+            "id": c["id"], "name": c["name"],
+            "live": coverage >= 1,
+            "coverage_days": coverage,
+            "pageviews": e.get("pageviews"),
+            "visits": e.get("visits"),
+            "enquiries": e.get("enquiries"),
+            "notes": e.get("notes") or [],
+        }
+        rows.append(row)
+        if row["live"]:
+            totals["live"] += 1
+            totals["pageviews"] += row["pageviews"] or 0
+            totals["visits"] += row["visits"] or 0
+            totals["enquiries"] += row["enquiries"] or 0
+    return {"rows": rows, "totals": totals if totals["live"] else None,
+            "fetched_at": latest[0].get("fetched_at") if latest else None}
+
+
 def compute_competitors(business):
     """competitor_check.py's latest.json is already a flat list - competitors
     belong to the business, not to any individual client."""
@@ -483,6 +521,8 @@ def esc(s):
 
 def render(data):
     rev, health, hist = data["revenue"], data["health"], data["history"]
+    traffic = data.get("traffic") or {"rows": [], "totals": None}
+    traffic_by_id = {r["id"]: r for r in traffic["rows"]}
     seo, queue, comp = data["seo"], data["queue"], data["competitors"]
     runs, flags, attention = data["runs"], data["flags"], data["attention"]
     api_ok = data["api_ok"]
@@ -534,6 +574,18 @@ def render(data):
 
     # --- figures ---
     up_display = f'{hist["uptime_pct"]}%' if hist["uptime_pct"] is not None else "-"
+    # The numbers Danny actually runs a business on: site visits and form
+    # enquiries across every client with live counting. Absent, not zeroed,
+    # while the only clients with data have none - a "0 enquiries" tile would
+    # read as bad news rather than "nobody has visited yet".
+    tot = traffic.get("totals")
+    if tot:
+        visits_fig = (f'<div class="fig"><div class="v">{tot["visits"]:,}</div>'
+                      f'<div class="k">Visits, {tot["live"]} site{"s" if tot["live"] != 1 else ""} (30d)</div></div>')
+        enq_fig = (f'<div class="fig"><div class="v">{tot["enquiries"]}</div>'
+                   f'<div class="k">{"Enquiry" if tot["enquiries"] == 1 else "Enquiries"} (30d)</div></div>')
+    else:
+        visits_fig = enq_fig = ""
     figures = (
         f'<div class="figures">'
         f'<div class="fig"><div class="v">&pound;{rev["mrr"]}</div><div class="k">Monthly recurring</div></div>'
@@ -541,6 +593,7 @@ def render(data):
         f'<div class="fig"><div class="v">{up_display}</div><div class="k">30-day uptime</div></div>'
         f'<div class="fig"><div class="v">{hist["checks"]}</div><div class="k">Checks run</div></div>'
         f'<div class="fig"><div class="v">{len(queue)}</div><div class="k">Awaiting you</div></div>'
+        f'{visits_fig}{enq_fig}'
         f'</div>')
 
     # --- client cards ---
@@ -554,13 +607,35 @@ def render(data):
             errs = "".join(f'<div class="find"><span class="sev sev-medium">flag</span><span>{esc(e)}</span></div>'
                            for e in h["errors"])
             errs = f'<div style="margin-top:14px">{errs}</div>'
+        # Traffic line, from the archived Cloudflare snapshots. Absent, not
+        # zero, until a client has real coverage - see compute_traffic().
+        t = traffic_by_id.get(h["id"])
+        tline = ""
+        if t and t["live"]:
+            def _p(n, one, many):
+                return f'{n} {one if n == 1 else many}'
+            bits = []
+            if t["visits"] is not None:
+                bits.append(_p(t["visits"], "visit", "visits"))
+            if t["pageviews"] is not None:
+                bits.append(_p(t["pageviews"], "page view", "page views"))
+            if t["enquiries"] is not None:
+                bits.append(_p(t["enquiries"], "enquiry", "enquiries"))
+            tline = ('<div class="find" style="align-items:center; margin-top:10px">'
+                     '<span class="sev sev-low">traffic</span>'
+                     f'<span>{" &middot; ".join(bits)} '
+                     f'<span style="opacity:.6">({t["coverage_days"]}d of data)</span></span></div>')
+        elif t:
+            tline = ('<div class="find" style="align-items:center; margin-top:10px">'
+                     '<span class="sev sev-low">traffic</span>'
+                     '<span style="opacity:.6">counting just started - figures appear once there is data worth reading</span></div>')
         cards += (f'<div class="card"><h3><span class="pip" style="background:{col}"></span>{esc(h["name"])}</h3>'
                   f'<a class="link" href="{esc(h["url"])}" target="_blank" rel="noopener">{esc(h["url"])}</a>'
                   f'<div class="metrics">'
                   f'<div class="metric"><div class="v">{rt}</div><div class="k">Response</div></div>'
                   f'<div class="metric"><div class="v">{ssl}</div><div class="k">Cert left</div></div>'
                   f'<div class="metric"><div class="v">{len(h["errors"])}</div><div class="k">Flags</div></div>'
-                  f'</div>{errs}</div>')
+                  f'</div>{tline}{errs}</div>')
 
     # --- sparkline ---
     spark = ""
@@ -764,6 +839,7 @@ def main():
     seo = compute_seo(clients)
     queue = read_review_queue()
     competitors = compute_competitors(business)
+    traffic = compute_traffic(clients)
 
     data = {
         "revenue": compute_revenue(clients, business),
@@ -772,6 +848,7 @@ def main():
         "seo": seo,
         "queue": queue,
         "competitors": competitors,
+        "traffic": traffic,
         "runs": runs,
         "flags": flags,
         "api_ok": bool(runs),
