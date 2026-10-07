@@ -65,8 +65,32 @@ def _graphql(token, query, variables):
     return body.get("data") or {}
 
 
+# Dimension names verified by schema introspection against the live API on
+# 7 Oct 2026. Cloudflare's GraphQL rejects an unknown field per-query rather
+# than failing the whole document, so a typo here does not crash anything - it
+# silently empties one section of the report. That is exactly what happened
+# with "path" (the real field is "requestPath"): top pages and the enquiry
+# count both vanished into a note nobody reads. Fail loudly instead.
+KNOWN_DIMENSIONS = {
+    "date", "requestHost", "requestPath", "refererHost", "deviceType",
+    "countryName", "browserEngine", "userAgentBrowser", "siteTag",
+}
+
+
+def _norm_path(p):
+    """requestPath may carry a query string or fragment; enquiries must match
+    the page itself. Also fills in a leading slash the API sometimes omits."""
+    p = (p or "").split("?", 1)[0].split("#", 1)[0].strip()
+    return p if p.startswith("/") else "/" + p
+
+
 def _filter_block(account, site_tag, since, until, extra_dimensions=None):
     dims = ["date"] + list(extra_dimensions or [])
+    unknown = [d for d in dims if d not in KNOWN_DIMENSIONS]
+    if unknown:
+        raise ValueError(
+            f"unknown RUM dimension(s) {unknown} - check the live schema with an "
+            f"introspection query before using one (see the comment above)")
     dim_str = ", ".join(dims)
     return f"""
       viewer {{
@@ -130,15 +154,17 @@ def fetch_client(client, account):
 
     # 2. Page paths - top pages, and the enquiry count (success-page views).
     try:
-        by_path = _run(client, account, site_tag, since_s, until_s, ["path"])
+        by_path = _run(client, account, site_tag, since_s, until_s, ["requestPath"])
         paths = {}
         for g in by_path:
-            p = (g.get("dimensions") or {}).get("path") or ""
+            p = (g.get("dimensions") or {}).get("requestPath") or ""
             paths[p] = paths.get(p, 0) + g.get("count", 0)
         result["top_pages"] = sorted(
             [{"path": p, "views": v} for p, v in paths.items()], key=lambda x: -x["views"]
         )[:8]
-        result["enquiries"] = sum(v for p, v in paths.items() if p in ENQUIRY_PATHS)
+        result["enquiries"] = sum(
+            v for p, v in paths.items() if _norm_path(p) in ENQUIRY_PATHS
+        )
     except Exception as e:
         result["notes"].append(f"page breakdown unavailable: {e}")
 
