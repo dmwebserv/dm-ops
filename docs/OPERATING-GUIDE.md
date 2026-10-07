@@ -24,12 +24,15 @@ schedule or manually via **Actions tab -> select workflow -> Run workflow**.
 | `competitor-intel.yml` | Monthly, 1st at 6am UTC (ahead of the 9am reports) | Competitors belong to DM Web Services, not to individual clients. If `business.competitors` is configured in `clients.yaml`, fetches each competitor URL, diffs against the last snapshot, and - only for genuine detected changes - drafts a single internal briefing about DM Web Services' own market. Does nothing at all if no competitors are configured. | `logs/competitors/history/YYYY-MM-DD/*.txt`, `logs/competitors/latest.json`, `reports/_business/competitors-YYYY-MM.md`, `reports/_review_queue/business-competitors-YYYY-MM.md` (only when something changed) |
 | `search-console.yml` | Weekly, Monday 6:30am UTC | Search performance (clicks, impressions, average position, top queries and pages) for clients with a `search_console.property` set in clients.yaml. Weekly, not daily: Search Console keeps 16 months of history, so nothing is lost by pulling slowly. Auth is a Google service account shared on each property; the key lives in the `GSC_SERVICE_ACCOUNT_JSON` secret. See `docs/SEARCH-CONSOLE-SETUP.md`. | `logs/search-console/history/<timestamp>.json`, `logs/search-console/latest.json` |
 | `reviews.yml` | Weekly, Monday 6:45am UTC | Google rating and review count per client via the Places API (New) - see `docs/GOOGLE-BUSINESS-PROFILE.md`. Place IDs are resolved by text search from name + area unless pinned in `clients.yaml`; several matching listings are reported rather than guessed between. Needs the `GOOGLE_PLACES_API_KEY` secret; absent, it logs "nothing to fetch" and exits 0. | `logs/reviews/history/<timestamp>.json`, `logs/reviews/latest.json` |
+| `refresh-dashboard.yml` | Manual only (Actions -> Refresh dashboard -> Run workflow) | One tap: runs the site checks, the Cloudflare pull, Search Console and reviews, commits the fresh data, rebuilds the dashboard, and republishes it. Deliberately excludes the SEO/PageSpeed scan and competitor intel. See `docs/DASHBOARD.md`. | `logs/` (fresh data), `dashboard/`, plus a published page when Pages is configured |
 | `dashboard.yml` | Weekly, Monday 7am UTC | Rebuilds a single-page console (see **docs/DASHBOARD.md** for how to view it - it is a private repo, so GitHub will not render the HTML for you): revenue, client health, uptime history, SEO findings, competitor watch, review queue, **traffic (visits/page views/enquiries per client, from the archived Cloudflare snapshots)**, and live pass/fail status of every workflow above (via the GitHub Actions API). | `dashboard/index.html`, `dashboard/data.json` |
 
-There's an eleventh workflow, `claude.yml`, which is not part of the business automation -
-it's what runs when you `@claude` an issue or PR comment, i.e. how this whole system gets
-built and fixed. It has no schedule; it fires on `issue_comment`, `pull_request_review_comment`,
-and `issues: opened/assigned`.
+Two more workflows are not part of the scheduled automation. `claude.yml` is issue-comment
+automation, i.e. how this whole system gets built and fixed; it has no schedule and fires on
+`issue_comment`, `pull_request_review_comment`, and `issues: opened/assigned`.
+`refresh-dashboard.yml` is the manual one-tap refresh: it refetches the live data, rebuilds the
+dashboard and republishes it, for when the weekly schedule is not soon enough (see
+`docs/DASHBOARD.md`).
 
 ## Data flow: what writes where
 

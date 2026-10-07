@@ -1,0 +1,133 @@
+name: Refresh dashboard
+
+# One tap, on demand: fetch fresh data from every source, rebuild the
+# dashboard, and republish it. This exists because a dashboard you cannot
+# refresh is a dashboard you stop trusting - Danny should be able to see
+# today's numbers without waiting for Monday's schedule.
+#
+# What it refreshes: site checks (uptime, SSL, links, forms), Cloudflare
+# visitor figures, Search Console, and Google reviews.
+# What it deliberately does NOT do: the SEO scan and PageSpeed (weekly, slow,
+# and PageSpeed quota is worth spending on the schedule, not on taps), and
+# competitor intelligence (monthly, and it diffs against stored snapshots, so
+# running it repeatedly would blur the "what changed" signal).
+#
+# See docs/DASHBOARD.md. This is manual-only: no schedule.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write    # notify.py's rolling issue, same as site-checks.yml
+  actions: read    # the dashboard's systems view reads workflow run status
+
+# Two taps in quick succession must not fight over main. Queue them instead.
+concurrency:
+  group: refresh-dashboard
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CF_PAGES_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pyyaml requests google-auth
+
+      # --- fresh data -------------------------------------------------------
+      # Each script degrades honestly when its secret is missing: it logs
+      # "nothing to fetch" and exits 0, so a partially-configured setup still
+      # produces a dashboard of whatever IS configured.
+      - name: Site checks
+        run: python scripts/check_sites.py
+      - name: Cloudflare visitors
+        run: python scripts/fetch_analytics.py
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      - name: Search Console
+        run: python scripts/fetch_search_console.py
+        env:
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+      - name: Google reviews
+        run: python scripts/check_reviews.py
+        env:
+          GOOGLE_PLACES_API_KEY: ${{ secrets.GOOGLE_PLACES_API_KEY }}
+
+      # Archive before building: the dashboard should never show numbers that
+      # are not already saved, so a later reconstruction of the page from the
+      # logs would produce the same thing.
+      - name: Commit fresh data
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add logs/
+          git diff --staged --quiet || git commit -m "Refresh: site checks, analytics, search, reviews"
+          for attempt in 1 2 3; do
+            git push && break
+            echo "Push rejected (attempt $attempt/3) - fetching and rebasing onto origin/main"
+            git fetch origin main
+            git rebase origin/main
+            if [ "$attempt" = "3" ]; then
+              echo "::error::git push failed after 3 attempts"
+              exit 1
+            fi
+          done
+
+      # Same rolling-issue behaviour as the scheduled checks, so a manual
+      # refresh that finds a problem also surfaces it.
+      - name: Update the rolling issue
+        run: python scripts/notify.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # --- rebuild and publish ---------------------------------------------
+      - name: Rebuild dashboard
+        run: python scripts/generate_dashboard.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload dashboard artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dashboard
+          path: |
+            dashboard/index.html
+            dashboard/data.json
+          retention-days: 90
+
+      # Publish to Cloudflare Pages, behind Cloudflare Access (must never be
+      # public: the page holds MRR and client details). Skipped entirely until
+      # the CLOUDFLARE_PAGES_API_TOKEN secret exists.
+      - name: Publish to Cloudflare Pages (optional)
+        if: env.CF_PAGES_TOKEN != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN }}
+        run: |
+          export CLOUDFLARE_ACCOUNT_ID=$(python3 -c "import yaml;print(yaml.safe_load(open('clients.yaml'))['business']['cloudflare_account_id'])")
+          npx --yes wrangler pages project create dm-ops-dashboard --production-branch=main || true
+          npx --yes wrangler pages deploy dashboard --project-name=dm-ops-dashboard --branch=main --commit-dirty=true
+
+      # Committed last: the page is a view of the data, and the data is what
+      # everything else reads. Mirrors dashboard.yml's ordering.
+      - name: Commit dashboard
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add dashboard/
+          git diff --staged --quiet || git commit -m "Refresh dashboard"
+          for attempt in 1 2 3; do
+            git push && break
+            echo "Push rejected (attempt $attempt/3) - fetching and rebasing onto origin/main"
+            git fetch origin main
+            git rebase origin/main
+            if [ "$attempt" = "3" ]; then
+              echo "::error::git push failed after 3 attempts"
+              exit 1
+            fi
+          done
