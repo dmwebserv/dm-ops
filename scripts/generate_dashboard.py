@@ -121,27 +121,38 @@ def compute_history(days_back=30):
     cutoff = datetime.now(timezone.utc) - timedelta(days=days_back)
     total = up = 0
     days = 0
-    daily = []
+    # Runs are twice-daily now, so per-run points would turn a 30-day sparkline
+    # into a 15-day one. Sparkline points are therefore aggregated per DAY, and
+    # both filename generations are accepted (see check_sites.py).
+    by_day = {}
     for path in sorted(glob.glob("logs/history/*.json")):
         name = os.path.basename(path).replace(".json", "")
-        try:
-            d = datetime.strptime(name, "%Y-%m-%d").replace(tzinfo=timezone.utc)
-        except ValueError:
-            continue
-        if d < cutoff:
+        d = None
+        for fmt in ("%Y-%m-%d", "%Y-%m-%dT%H-%M"):
+            try:
+                d = datetime.strptime(name, fmt).replace(tzinfo=timezone.utc)
+                break
+            except ValueError:
+                continue
+        if d is None or d < cutoff:
             continue
         data = load_json_safe(path) or []
+        if not data:
+            continue
         days += 1
-        day_total = day_up = 0
+        day_key = d.strftime("%Y-%m-%d")
+        bucket = by_day.setdefault(day_key, {"total": 0, "up": 0})
         for r in data:
             errs = " ".join(r.get("errors", []))
             total += 1
-            day_total += 1
+            bucket["total"] += 1
             if "unreachable" not in errs and "Server error" not in errs:
                 up += 1
-                day_up += 1
-        if day_total:
-            daily.append({"date": name, "pct": round(day_up / day_total * 100, 1)})
+                bucket["up"] += 1
+    daily = [
+        {"date": day, "pct": round(b["up"] / b["total"] * 100, 1)}
+        for day, b in sorted(by_day.items()) if b["total"]
+    ]
     return {
         "days": days,
         "checks": total,
@@ -167,6 +178,10 @@ def compute_seo(clients):
             "medium": [x for x in f if x["severity"] == "medium"],
             "low": [x for x in f if x["severity"] == "low"],
             "total": len(f),
+            # PageSpeed numbers when the weekly scan collected them (needs
+            # business.pagespeed_api_key). None when it did not - the views
+            # must render fine either way.
+            "performance": e.get("performance"),
             "checked_at": e.get("checked_at"),
         })
     return rows
@@ -580,6 +595,23 @@ def render(data):
                            f'<span>{esc(f["detail"])}</span></div>')
             if not fs:
                 fs = '<div class="find"><span class="sev sev-low">clear</span><span>No issues found on this scan.</span></div>'
+
+            # Site performance strip (PageSpeed). Danny's own workload signal:
+            # page weight especially is usually a "compress the images" job on
+            # our side rather than anything the client should be shown.
+            perf = r.get("performance")
+            if perf:
+                bits = []
+                if perf.get("score") is not None:
+                    bits.append(f'{perf["score"]}/100 mobile speed')
+                if perf.get("lcp_ms") is not None:
+                    bits.append(f'main content {perf["lcp_ms"]/1000:.1f}s')
+                if perf.get("bytes") is not None:
+                    bits.append(f'{perf["bytes"]/1_000_000:.2f}MB page weight')
+                if bits:
+                    fs += ('<div class="find" style="align-items:center">'
+                           f'<span class="sev sev-low">perf</span><span>{" &middot; ".join(bits)}</span></div>')
+
             g_html += (f'<div class="card" style="margin-bottom:14px"><h3>{esc(r["name"])}</h3>'
                        f'<div style="margin-top:6px">{fs}</div></div>')
     else:

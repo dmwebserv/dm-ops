@@ -18,11 +18,17 @@ def load_history_for_client(client_id, days_back=DAYS_BACK):
     records = []
     for path in sorted(glob.glob("logs/history/*.json")):
         date_str = os.path.basename(path).replace(".json", "")
-        try:
-            file_date = datetime.strptime(date_str, "%Y-%m-%d").replace(tzinfo=timezone.utc)
-        except ValueError:
-            continue
-        if file_date < cutoff:
+        # Two filename generations: date-only (one run a day, before the
+        # twice-daily schedule) and date-time (current). Both are read; a file
+        # neither parser recognises is skipped rather than crashing the rollup.
+        file_date = None
+        for fmt in ("%Y-%m-%d", "%Y-%m-%dT%H-%M"):
+            try:
+                file_date = datetime.strptime(date_str, fmt).replace(tzinfo=timezone.utc)
+                break
+            except ValueError:
+                continue
+        if file_date is None or file_date < cutoff:
             continue
         with open(path) as f:
             day_results = json.load(f)
@@ -62,12 +68,18 @@ def summarise(records):
     ssl_values = [r["ssl_days_left"] for r in records if r.get("ssl_days_left") is not None]
     ssl_latest = ssl_values[-1] if ssl_values else None
 
+    # Older records predate the domain-expiry check, so this is absent from
+    # most history - .get() keeps the rollup working across the changeover.
+    domain_values = [r["domain_days_left"] for r in records if r.get("domain_days_left") is not None]
+    domain_latest = domain_values[-1] if domain_values else None
+
     return {
         "checks_run": total,
         "uptime_pct": uptime_pct,
         "avg_response_ms": avg_response,
         "issues": all_errors,
         "ssl_days_left_latest": ssl_latest,
+        "domain_days_left_latest": domain_latest,
     }
 
 def needs_human_review(summary):
@@ -91,6 +103,13 @@ def draft_report(client_name, contact_name, sender_name, summary, period_label, 
     else:
         issues_text = "None recorded this period."
 
+    # Only offered to the draft when the data exists (it is absent from
+    # history recorded before the check shipped) - the prompt must never see
+    # a figure the report cannot actually cite.
+    domain_line = ""
+    if summary.get("domain_days_left_latest") is not None:
+        domain_line = f"- Domain registration valid for: {summary['domain_days_left_latest']} more days\n"
+
     prompt = f"""You are writing a short, plain-English monthly website health update for a small business client of a freelance web designer. The client is not technical. Be warm but factual, no fluff, no vague marketing language. Focus on business value, not jargon.
 
 This is a one-way informational update, not a conversation - do not ask the client questions or invite them to choose between options; state what will happen next as a plain fact.
@@ -107,7 +126,7 @@ Data:
 - Uptime: {summary['uptime_pct']}%
 - Average page load response time: {summary['avg_response_ms']}ms
 - SSL certificate valid for: {summary['ssl_days_left_latest']} more days
-- Issues detected during this period:
+{domain_line}- Issues detected during this period:
 {issues_text}
 
 Write a short update (150-250 words) covering: what was monitored, what's working well, anything that needed attention, and one sentence on what's next. If there were no issues, say so plainly and positively without over-claiming.

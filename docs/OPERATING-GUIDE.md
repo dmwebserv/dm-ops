@@ -15,8 +15,8 @@ schedule or manually via **Actions tab -> select workflow -> Run workflow**.
 
 | Workflow file | Runs | What it does | What it produces |
 |---|---|---|---|
-| `site-checks.yml` | Daily, 8am UTC | Checks each client site: uptime, SSL expiry, broken links (same-domain, first 30, minus links that legitimately fail automated checks - see `check_filters.py`), presence of a `<form>` tag, response time. Transient fetch failures are retried before anything is declared unreachable. Maintains ONE rolling GitHub Issue: opened when something is flagged, updated only when the problem set changes (silence = nothing new), closed automatically when everything passes again. | `logs/latest.json`, `logs/history/YYYY-MM-DD.json`, the rolling issue |
-| `seo-checks.yml` | Weekly, Monday 8am UTC | Scans each client's homepage for on-page SEO signals: title tag, meta description, H1 structure, image alt text, Open Graph tags, viewport meta, robots.txt/sitemap.xml presence, word count. | `logs/seo/latest.json`, `logs/seo/history/YYYY-MM-DD.json` |
+| `site-checks.yml` | Twice daily, 8am and 6pm UTC | Checks each client site: uptime, SSL expiry, **domain registration expiry (RDAP)**, broken links (homepage first 30, minus links that legitimately fail automated checks - see `check_filters.py`; **plus a sitemap-driven inner-page crawl**: up to 8 pages x 15 links each), response time, and a **depth check on the enquiry form** (endpoint reachable over HTTPS, success page returns 200, `_honey` spam field present - it never submits anything). Transient fetch failures are retried before anything is declared unreachable. Maintains ONE rolling GitHub Issue: opened when something is flagged, updated only when the problem set changes (silence = nothing new), closed automatically when everything passes again. Pings `business.heartbeat_url` at the end when configured. | `logs/latest.json`, `logs/history/YYYY-MM-DDTHH-MM.json`, the rolling issue |
+| `seo-checks.yml` | Weekly, Monday 8am UTC | Scans each client's homepage for on-page SEO signals: title tag, meta description, H1 structure, image alt text, Open Graph tags, viewport meta, robots.txt/sitemap.xml presence, word count. Also runs a **Google PageSpeed Insights check** (mobile): performance score, Core Web Vitals (LCP, CLS, TBT) and page weight - needs `business.pagespeed_api_key`; without it that part is skipped with a note. | `logs/seo/latest.json`, `logs/seo/history/YYYY-MM-DD.json` |
 | `growth-report.yml` | Monthly, 1st at 9am UTC | Reads the latest SEO findings, asks Claude to pick the top 3 highest-impact actions per client in plain English. Always held for review (doubles as sales/upsell material). | `reports/{client_id}/growth-YYYY-MM.md`, `reports/_review_queue/{client_id}-growth-YYYY-MM.md` |
 | `monthly-report.yml` | Monthly, 1st at 9am UTC | Reads the last 30 days of site-check history, calculates real numbers (uptime %, avg response time, SSL days left, issues), drafts a plain-English health update, then runs two independent checks on the draft: a deterministic promise guard (`content_guard.py`, fails closed on any "will be fixed"-style phrasing) and the QC pass. Emails it (via Resend) only if nothing is anomalous and both checks pass; otherwise holds it for review. One client's failure cannot block another's report. | `reports/{client_id}/YYYY-MM.md`, sometimes `reports/_review_queue/{client_id}-YYYY-MM.md`, an outbound email |
 | `social-drafts.yml` | Monthly, 1st at 9am UTC | Fetches each client's own homepage, drafts 3 social post captions grounded in real site content. Always held for review (needs a human pass + real photos before posting - never auto-posted anywhere). | `reports/{client_id}/social-YYYY-MM.md`, `reports/_review_queue/{client_id}-social-YYYY-MM.md` |
@@ -74,7 +74,8 @@ is cheap to keep and expensive to lose):
 | `RESEND_API_KEY` (GitHub secret) | `generate_report.py` only, for the actual send | If this is bad, the email send raises and crashes `generate_report.py` - but this can happen *after* some clients in the loop were already drafted successfully in that run. Because the failure aborts the whole script, the commit step is skipped entirely, so **no client's report is committed that run**, not just the one that failed to send. Re-run once the key is fixed. |
 | Resend sending domain / IONOS DNS (SPF, DKIM, DMARC on `updates.dmwebservices.co.uk`) | Email deliverability | This is the one silent failure mode: if DNS records lapse or get misconfigured, Resend's API call can still succeed (200 OK) while the email itself gets spam-filtered or bounced at the recipient's end. Nothing in this system currently detects that - check Resend's own dashboard/logs periodically, don't rely on the workflow going green. |
 | `GITHUB_TOKEN` (auto-provided by Actions, no setup needed) | Every workflow's commit/push step; `notify.py` (creates issues); `generate_dashboard.py` (reads Actions API for run status) | If repo Settings -> Actions -> General -> Workflow permissions isn't "Read and write", every commit step fails with exit code 128 (this is the #1 historical failure mode - see `KNOWLEDGE.md`). If `notify.py`'s issue-creation call fails, `site-checks.yml`'s commit step is also skipped that day (same all-or-nothing step behavior as above), so that day's check results don't get committed either. |
-| GitHub Actions itself | All scheduling and compute | If Actions is down or disabled for the repo, nothing runs, nothing notifies you that nothing ran - there's no external heartbeat check. The dashboard will show stale "last ran" times next time it *does* rebuild. |
+| GitHub Actions itself | All scheduling and compute | If Actions is down or disabled for the repo, nothing runs, nothing notifies you that nothing ran. This is what the **heartbeat** exists for: set `business.heartbeat_url` in `clients.yaml` to a [healthchecks.io](https://healthchecks.io) check URL (free tier), and `check_sites.py` pings it at the end of every successful run. If the pings stop, healthchecks.io emails you - the one failure no in-repo system can see. Until that URL is configured, the old limitation still applies: silence looks identical to everything being fine. |
+| `business.pagespeed_api_key` (optional, not a secret file - lives in `clients.yaml`) | `seo_check.py` (weekly performance check) | With no key, the PageSpeed part is skipped quietly and the rest of the SEO scan runs normally. Get a free key: Google Cloud Console -> enable "PageSpeed Insights API" -> Credentials -> API key. A dedicated key is effectively required: the anonymous keyless quota is shared by every anonymous caller on the internet and returned HTTP 429 immediately in testing. |
 
 ## Troubleshooting
 
@@ -165,8 +166,28 @@ run it yourself when you've actually read what's in there.
 - **The email speed figure is not real-user page load.** `response_time_ms` is measured
   from a GitHub Actions runner (a datacentre, not the client's visitors and not their
   region), and it is server response time, not full page load. Treat it as a directional
-  health signal ("the server answers quickly"), not a Core Web Vitals substitute. Real-user
+  health signal ("the server answers quickly"), not a Core Web Vitals substitute. The
+  weekly PageSpeed check (lab data, mobile) is the better performance signal; real-user
   timing would need the analytics layer (RUM), which is on the roadmap.
+- **The form check proves delivery is *possible*, not that it works.** It verifies the
+  endpoint responds and the success page exists. It cannot prove that a submitted enquiry
+  would actually arrive in the client's inbox - the only test for that is a real
+  submission, which would put a test message in front of the client. Nothing here ever
+  submits a form; that stays a deliberate manual decision (see "Form test submissions").
+- **Domain expiry data depends on the registry.** It comes from RDAP (rdap.org, which
+  redirects to the authoritative registry). All the current client domains (.co.uk,
+  .com) publish it, but a registry that doesn't would simply show no data rather than a
+  false warning - absence of a number is not a finding.
+- **The inner-page crawl is capped, not exhaustive.** It walks up to 8 pages listed in
+  the site's sitemap.xml and checks up to 15 links on each: the pages a sitemap names are
+  the pages that matter, but a broken link deep inside a gallery page may still be
+  missed. Increase `CRAWL_MAX_PAGES` / `CRAWL_MAX_LINKS_PER_PAGE` in `check_sites.py` if
+  runtime allows. A site with no sitemap gets no crawl (the weekly SEO scan reports the
+  missing sitemap separately).
+- **Uptime figures now come from twice-daily samples.** The monthly report counts every
+  run (roughly 60 a month rather than 30), so a site that breaks at lunchtime and is
+  fixed by evening can no longer pass unnoticed as a perfect month - and equally, the
+  percentage is aggregated from more, smaller samples, not a change in the site itself.
 - **Site monitoring records detection, not repair.** `site-checks.yml` tells you a link is
   broken or SSL is expiring; nothing in this system fixes anything. Reports are written to
   never imply otherwise (they say an issue "has been flagged", never that it's "resolved").
