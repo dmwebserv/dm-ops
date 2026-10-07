@@ -46,6 +46,39 @@ Once claimed, these are the levers that move the needle for a local trade, in or
 4. **NAP consistency** - the name, address and phone on the profile must match the website's footer and the contact page exactly. Mismatches split Google's confidence in the business.
 5. **Opening hours + service area** - filled in and correct, including holiday closures.
 
+## If Google already shows a profile with reviews (the HWJ situation)
+
+This is common for trades, and it does not mean anything is broken. When you search a business, Google may show a panel built from public sources (Facebook, MyBuilder, Checkatrade, directory listings) rather than a claimable Maps listing. Those panels show photos and reviews but offer no "Claim this business" link, because there is no listing there to claim - it is an aggregated entity, not a place you can own.
+
+Creating the business at business.google.com was the right move. What happens next depends on whether Google matches your new profile to that existing entity:
+
+| What Google does | How you can tell | What it means |
+|---|---|---|
+| **Matches it to the existing entity** | After verification, the Reviews section in the dashboard shows the reviews you saw on the panel, and "View on Google" opens the panel you know | You are now managing that entity. The reviews and photos come with it. Nothing else to do. |
+| **Creates a separate listing** | Your profile shows 0 reviews, and searching the name may show two similar entries, or the old panel stays separate | You have a duplicate. The reviews sit on the other one. See below. |
+| **Nothing matches** (no existing entity at all) | The profile is its own listing, 0 reviews until customers start leaving them | Normal for a business with no public profile history. Nothing to fix. |
+
+### How to check, in order
+
+1. **Is each profile verified yet?** Until verification completes, nothing links and the dashboard will keep showing "pending". Phone or email verification is usually instant where offered; postcard can take up to two weeks.
+2. **Open each profile and use "View on Google"** (or search the business from within the dashboard). Does it open the panel with the reviews, or a bare listing?
+3. **Compare the review count**: dashboard Reviews tab vs the count on the public panel. Equal means linked. Zero in the dashboard means separate.
+4. **If there are two entries**, search the name in Google Maps and look at the map markers - two pins for one business means a duplicate.
+
+### If it is a duplicate
+
+Do not just delete the new one - work out which holds the reviews first.
+
+- **Old entity has the reviews:** try claiming it again now. Businesses often find the "Claim this business" option appears once a matching profile exists in their account. If it does, claim that one and delete the duplicate you created.
+- **It cannot be claimed:** request a merge. Google's duplicate-listing troubleshooter is the route: support.google.com/business -> "Fix a problem" -> duplicate listings. Include both listings' names and any links. Google merges the entity and the reviews move with it.
+- **Nothing to merge (entity only, no listing):** leave the old panel alone. It fades as the managed listing accumulates its own reviews - which is the thing that actually matters for local search.
+
+### What this means for our tracking
+
+The dashboard and the Places API both key off the **Place ID of the listing you manage**, not the name. Two entities for one business means two Place IDs, and I will pull the one whose rating and review count match what you see when you log in. Once the Places API is enabled I can look up each business by name and phone and tell you which Place ID carries the reviews - that settles the question empirically rather than by eye.
+
+So: no, they will not automatically link. Verification is the linking step, and a merge is the fix if Google treats them as two things. Send me the review counts you see in the dashboard for each of the four and I will tell you which case you are in.
+
 ## Part 3 - Getting the numbers into the dashboard
 
 Two routes. They are not exclusive; the first is a quick win and the second is the full picture.
