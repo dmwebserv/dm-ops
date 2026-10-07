@@ -41,6 +41,9 @@ clients:
     contact_email: "info@lwppaintingdecorating.co.uk"
     analytics:
       site_tag: "6c85c2887279403c87a46c32aca200ac"  # Cloudflare Web Analytics site tag (data-cf-beacon ID)
+    search_console:
+      property: ""  # exact property string as Search Console shows it,
+                    # e.g. "https://lwp..." or "sc-domain:lwp..."
     notes: ""
 
   - id: kcm
@@ -52,6 +55,9 @@ clients:
     contact_email: "info@kcmcleaning.co.uk"
     analytics:
       site_tag: "ebca8e2332074ff9a19490ee24068e4b"  # Cloudflare Web Analytics site tag (data-cf-beacon ID)
+    search_console:
+      property: ""  # exact property string as Search Console shows it,
+                    # e.g. "https://lwp..." or "sc-domain:lwp..."
     notes: ""
 
   - id: hwj
@@ -63,6 +69,9 @@ clients:
     contact_email: "harry@hwjvalets.co.uk"
     analytics:
       site_tag: "a7f433ae23a247febf7e2ffcf8040c16"  # Cloudflare Web Analytics site tag (data-cf-beacon ID)
+    search_console:
+      property: ""  # exact property string as Search Console shows it,
+                    # e.g. "https://lwp..." or "sc-domain:lwp..."
     notes: "Bringing HWJ properly into monitoring + reporting. care_plan set true so
       monthly drafts are generated - test_mode keeps them with Danny until confirmed. NOTE: analytics on
       this site is half-built (GA4 loader with a placeholder ID + a consent banner that
@@ -77,6 +86,9 @@ clients:
     contact_email: "danny@dmwebservices.co.uk"
     analytics:
       site_tag: "2f89fda10efd4fb687b7716e111816a6"  # Cloudflare Web Analytics site tag (data-cf-beacon ID)
+    search_console:
+      property: ""  # exact property string as Search Console shows it,
+                    # e.g. "https://lwp..." or "sc-domain:lwp..."
     notes: "Our own site, monitored but never reported on - care_plan false keeps report
       generation off. A broken agency site is a broken shop window."
 

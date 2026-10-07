@@ -44,7 +44,9 @@ Ground rules:
 | SEO scan | Weekly: title/meta/H1/alt/OG/viewport/robots/sitemap/word count **plus Google PageSpeed** (mobile score, LCP, CLS, TBT, page weight) - needs `business.pagespeed_api_key` (set). |
 | Monthly report | Claude-drafted in a talk-to-them tone (PR #103), guest by Danny, checked by a deterministic promise guard + a QC pass, emailed via Resend with a **branded PDF attached**. Holds for review on anomalies. |
 | Analytics | Cloudflare Web Analytics (cookieless). Daily pull at 9am into `logs/analytics/`. Report gains a "Your visitors" section: visits, page views, top pages, sources, devices, **enquiries** (success-page views), and month-on-month once two periods exist. Honest by design: no figures at all until a client has a site_tag and 5+ days of data (never a false zero). All four sites carry the beacon (verified live 7 Oct). Tags in `clients.yaml`. **Waiting on the API token** (read-only Account Analytics is enough) as the `CLOUDFLARE_API_TOKEN` GitHub secret, then one manual workflow run. Until then reports show nothing rather than a false zero. |
-| Dashboard | Weekly rebuild: revenue, client health, uptime sparkline (per-day), SEO findings **+ PageSpeed strip**, competitors, review queue, workflow status. |
+| Dashboard | Weekly rebuild: revenue, client health, uptime sparkline (per-day), SEO findings **+ PageSpeed strip**, **traffic (visits/page views/enquiries per client)**, competitors, review queue, workflow status. |
+| Google Business Profile | Checklist + recommendation written (`docs/GOOGLE-BUSINESS-PROFILE.md`). **Waiting on Danny:** claim/verify status for the four businesses, and permission to enable Places API for rating/review counts. |
+| Search Console | Weekly pull (Mondays 6:30am UTC): clicks, impressions, average position, top queries and pages, for clients with a `search_console.property` set. Folded into the visitor sentence in the monthly report. **Waiting on Danny's Google setup** - see `docs/SEARCH-CONSOLE-SETUP.md`. |
 | Heartbeat | `business.heartbeat_url` pinged after each successful check run (healthchecks.io). |
 | Onboarding | `python3 scripts/add_client.py ...` adds a client + prints the full checklist. |
 | Client logos | `assets/client-logos/<client_id>.png` appears beside the client name in the PDF header and in the email (`logo_url` in clients.yaml, hosted on the client's own site because mail clients strip embedded images). Trimmed and capped at 256px. Missing file = no logo, never an error. |
@@ -61,6 +63,10 @@ Ground rules:
 
 | Date | Change | Notes |
 |---|---|---|
+| 7 Oct 26 | **Housekeeping: branches swept, old issues closed** | 32 dead branches deleted after each was verified as fully contained in main by patch-id (squash merges hide this from a naive compare - a two-dot diff claimed 161 files for a branch that added one .gitignore). One branch kept: `claude/github-repos-cleanup-v0jxop` carries a real unmerged unit-test suite (7 test modules) plus a docs reorganisation - not swept, flagged below. Issues #5 and #10 both verified resolved in main and closed with explanations. |
+| 7 Oct 26 | **Google Business Profile checklist** (part of PR #109) | `docs/GOOGLE-BUSINESS-PROFILE.md`: claim status table for the four businesses, the five levers that matter for a local trade, and two routes for review data (Places API now, Business Profile API with Google's approval in parallel). Includes what is deliberately excluded - review gating, purchased reviews. |
+| 7 Oct 26 | **Search Console built** (PR #109) | `fetch_search_console.py` (service account auth, proven by signing a real JWT against a generated key in tests), weekly workflow, report wiring (one natural sentence in the visitors section; silent until data supports it), `docs/SEARCH-CONSOLE-SETUP.md`. 22 tests: auth plumbing, no-property skip, unshared property noted rather than zeroed, impression-weighted position maths, partial-failure isolation. Danny's part: properties + service account + sharing, about 20 minutes. |
+| 7 Oct 26 | **Dashboard traffic strip** (PR #108) | Visits/page views/enquiries on each client card, plus total-visits and total-enquiries tiles. Absent rather than zeroed until a client has real coverage. Pluralisation bug caught in testing (1 enquiry, not 1 enquiries). |
 | 7 Oct 26 | **Round 5 complete: everything merged, beacons verified live** | All six PRs merged (#104 tags, #105 log, #106 fetch fix, and the three site beacons). Checked the live pages: all four sites serve the correct token, thank-you pages included. Zero pageviews so far, which is correct - the beacons went live minutes ago and nobody has visited since. Remaining: the `CLOUDFLARE_API_TOKEN` secret, then one manual workflow run. |
 | 7 Oct 26 | **Cloudflare page breakdown fixed before it shipped broken** (PR #106) | Tested against the live API with Danny's token: the RUM dimension is `requestPath`, not `path`, so top pages and the enquiry count would have been silently empty in every report. Fixed, and `KNOWN_DIMENSIONS` now fails loudly on any future schema typo. Lesson in KNOWLEDGE.md: mocks prove logic, never schema. Verified: all four clients return zero errors for every query shape. |
 | 7 Oct 26 | **Duplication audit** | Checked for doubled work across branches and live sites. Result: none. HWJ merged and live (beacon token verified on the live page, GA4 gone, privacy policy cookieless); the other three beacons exist only in their PRs; the dm-ops round-5 PRs touch different files each (#103 script, #104 clients.yaml, #105 log/doc, #106 fetcher). Only stray: `claude/github-repos-cleanup-v0jxop` on portfolio, one unmerged commit from an older session (social meta tags) - unrelated to analytics, would merge cleanly. |
@@ -93,22 +99,24 @@ Ground rules:
 
 ## Next steps
 
-### In progress - analytics (Cloudflare Web Analytics)
-1. **Waiting on Danny:** create the API token (Account > Account Analytics > Read - read-only is exactly right now the sites exist) and add it as the `CLOUDFLARE_API_TOKEN` GitHub secret. He must do this one himself: the fine-grained PAT cannot write repo secrets (403).
-2. Then: merge the four beacon PRs (lwp-painting #1, kcmcleaning #1, portfolio #1, hwj-valets #7), verify the live pages carry the beacon, and trigger the analytics workflow once by hand to see real data land.
-3. Real figures in reports after 5+ coverage days; month-on-month after ~25.
-4. Remaining: dashboard traffic strip.
+### Analytics (Cloudflare Web Analytics) - complete, accumulating data
+1. ~~Beacons~~ - live on all four sites, correct tokens verified 7 Oct.
+2. ~~Token + secret~~ - `CLOUDFLARE_API_TOKEN` set (rolled after the setup token was shared); daily 9am pull archiving into `logs/analytics/history/`.
+3. ~~Dashboard traffic strip~~ - delivered in PR #108.
+4. **Time only:** reports show visitor figures once a client has 5+ coverage days AND real pageviews; month-on-month after ~25 days. Nothing to do but wait.
 
 ### Then
 6. ~~Warmer monthly email + uptime sparkline~~ - delivered in PR #103; Danny to approve the sample tone.
-7. **Search Console** - verification + service account; clicks/impressions/queries into the same email section.
+7. **Search Console** - built (PR #109). Waiting on Danny: create the properties, verify, create the service account, share them. Walkthrough: `docs/SEARCH-CONSOLE-SETUP.md`.
 8. **Google Business Profile** - per-client claim/verify checklist + API access request.
 
 ### Studio backlog (smaller)
 - Client sitemaps list only 2 pages each - adding real pages improves crawl + SEO (do in the client-site repos).
 - KCM + HWJ forms use raw-email FormSubmit endpoints (scrapeable) - LWP already uses the hashed form. Fix in site sessions.
-- Sweep old branches.
-- Decide close/keep issues #5 and #10.
+- `claude/github-repos-cleanup-v0jxop` (dm-ops branch, kept from the sweep): an unmerged unit-test suite (tests/ for check_sites, clear_review_queue, competitor_check, config schema, dashboard, report, seo_check) plus moving root docs into docs/. Worth reviving as its own round - it is the kind of safety net this repo has been building by hand each round.
+- Site repos: `claude/*` branches still present (lwp/kcm ones are stale; portfolio's `claude/github-repos-cleanup-v0jxop` carries an unmerged commit adding social meta tags + apple-touch-icon to dmwebservices.co.uk - keep or merge deliberately).
+- ~~Sweep old branches~~ - done 7 Oct (32 deleted).
+- ~~Decide close/keep issues #5 and #10~~ - both resolved and closed 7 Oct.
 
 ---
 
@@ -123,7 +131,11 @@ Ground rules:
 | 3b | ~~PRs #101 (logos + CF setup) and #102 (walkthrough)~~ | Merged 7 Oct | **Done** |
 | 3c | Merge PR #103 (warmer email), PR #104 (site tags), and the four beacon PRs (lwp-painting #1, kcmcleaning #1, portfolio #1, hwj-valets #7) | Review | **Waiting** |
 | 3d | Read the warmer email sample (workspace `previews/sample-email-warmer.html`) and approve the tone | Once approved it applies to every future draft | **Waiting** |
-| 4 | Search Console properties + access for each client | Later phase | Not started |
+| 4d | Google Business Profile: confirm claim/verify status for the four businesses | Reviews are the biggest local-search lever; also feeds the dashboard review count | **Waiting** |
+| 4e | Enable Places API (+ billing) on the Google Cloud project, add `GOOGLE_PLACES_API_KEY` secret, send Place IDs | Rating + review count on the dashboard, weekly | **Waiting** |
+| 4a | Search Console properties for the four sites (Domain type, DNS TXT at IONOS recommended) | Weekly search figures | **Waiting** |
+| 4b | Google Cloud: enable Search Console API, create service account, download JSON key | Auth for the fetcher | **Waiting** |
+| 4c | Share each property with the service account email; add the JSON as `GSC_SERVICE_ACCOUNT_JSON` secret; send me the property strings | Completes the wiring | **Waiting** |
 
 ---
 

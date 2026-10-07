@@ -1,0 +1,48 @@
+name: Search Console
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Weekly, Monday 06:30 UTC - after the Monday SEO scan, before the 07:00
+    # dashboard rebuild, so the week's numbers are all in place for it.
+    # Weekly rather than daily because Search Console keeps 16 months of data
+    # (nothing is lost by pulling slowly) and its figures barely move day to
+    # day; Cloudflare's 30-day window is what forces the daily pull over there.
+    - cron: '30 6 * * 1'
+
+permissions:
+  contents: write
+
+jobs:
+  search-console:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pyyaml requests google-auth
+      # Auth is a Google service account, shared on each client property in
+      # Search Console. The key lives in the GSC_SERVICE_ACCOUNT_JSON secret
+      # (raw JSON or base64 of it) and never in this repo.
+      # Clients without a search_console.property in clients.yaml are skipped,
+      # and the run still succeeds - see docs/SEARCH-CONSOLE-SETUP.md.
+      - run: python scripts/fetch_search_console.py
+        env:
+          GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+      - name: Commit search console data
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add logs/search-console/
+          git diff --staged --quiet || git commit -m "Update search console"
+          for attempt in 1 2 3; do
+            git push && break
+            echo "Push rejected (attempt $attempt/3) - fetching and rebasing onto origin/main"
+            git fetch origin main
+            git rebase origin/main
+            if [ "$attempt" = "3" ]; then
+              echo "::error::git push failed after 3 attempts"
+              exit 1
+            fi
+          done
