@@ -18,11 +18,17 @@ def load_history_for_client(client_id, days_back=DAYS_BACK):
     records = []
     for path in sorted(glob.glob("logs/history/*.json")):
         date_str = os.path.basename(path).replace(".json", "")
-        try:
-            file_date = datetime.strptime(date_str, "%Y-%m-%d").replace(tzinfo=timezone.utc)
-        except ValueError:
-            continue
-        if file_date < cutoff:
+        # Two filename generations: date-only (one run a day, before the
+        # twice-daily schedule) and date-time (current). Both are read; a file
+        # neither parser recognises is skipped rather than crashing the rollup.
+        file_date = None
+        for fmt in ("%Y-%m-%d", "%Y-%m-%dT%H-%M"):
+            try:
+                file_date = datetime.strptime(date_str, fmt).replace(tzinfo=timezone.utc)
+                break
+            except ValueError:
+                continue
+        if file_date is None or file_date < cutoff:
             continue
         with open(path) as f:
             day_results = json.load(f)
