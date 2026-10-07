@@ -5,7 +5,7 @@ It lives in the repo so any session (this chat, a new chat, Claude Code, any oth
 picks up in exactly the same place. **Update it after every meaningful change** - see
 "How to use this file" at the bottom.
 
-**Last updated:** 7 October 2026 (round 5: logos + Cloudflare setup) (Cloudflare analytics integration built)
+**Last updated:** 7 October 2026 (round 5: Cloudflare sites live, beacons in PRs, live-API fetch fix)
 
 ---
 
@@ -43,7 +43,7 @@ Ground rules:
 | Site monitoring | Twice daily (8am + 6pm UTC): uptime, SSL expiry, domain expiry (RDAP), homepage links, sitemap inner-page crawl, form depth (endpoint + success page + honeypot), response time. Retries before alarming. One rolling GitHub issue, auto-closes when clear. |
 | SEO scan | Weekly: title/meta/H1/alt/OG/viewport/robots/sitemap/word count **plus Google PageSpeed** (mobile score, LCP, CLS, TBT, page weight) - needs `business.pagespeed_api_key` (set). |
 | Monthly report | Claude-drafted in a talk-to-them tone (PR #103), guest by Danny, checked by a deterministic promise guard + a QC pass, emailed via Resend with a **branded PDF attached**. Holds for review on anomalies. |
-| Analytics | Cloudflare Web Analytics (cookieless). Daily pull at 9am into `logs/analytics/`. Report gains a "Your visitors" section: visits, page views, top pages, sources, devices, **enquiries** (success-page views), and month-on-month once two periods exist. Honest by design: no figures at all until a client has a site_tag and 5+ days of data (never a false zero). **Waiting on the Cloudflare account + API token.** |
+| Analytics | Cloudflare Web Analytics (cookieless). Daily pull at 9am into `logs/analytics/`. Report gains a "Your visitors" section: visits, page views, top pages, sources, devices, **enquiries** (success-page views), and month-on-month once two periods exist. Honest by design: no figures at all until a client has a site_tag and 5+ days of data (never a false zero). Danny's four sites are live and the tags are in `clients.yaml`; beacons are in PRs on the four site repos. **Waiting on the API token** (read-only Account Analytics is enough) to be added as the `CLOUDFLARE_API_TOKEN` GitHub secret. Until then the pull cannot read data, and reports show nothing rather than a false zero. |
 | Dashboard | Weekly rebuild: revenue, client health, uptime sparkline (per-day), SEO findings **+ PageSpeed strip**, competitors, review queue, workflow status. |
 | Heartbeat | `business.heartbeat_url` pinged after each successful check run (healthchecks.io). |
 | Onboarding | `python3 scripts/add_client.py ...` adds a client + prints the full checklist. |
@@ -61,6 +61,9 @@ Ground rules:
 
 | Date | Change | Notes |
 |---|---|---|
+| 7 Oct 26 | **Cloudflare page breakdown fixed before it shipped broken** (PR #106) | Tested against the live API with Danny's token: the RUM dimension is `requestPath`, not `path`, so top pages and the enquiry count would have been silently empty in every report. Fixed, and `KNOWN_DIMENSIONS` now fails loudly on any future schema typo. Lesson in KNOWLEDGE.md: mocks prove logic, never schema. Verified: all four clients return zero errors for every query shape. |
+| 7 Oct 26 | **Duplication audit** | Checked for doubled work across branches and live sites. Result: none. HWJ merged and live (beacon token verified on the live page, GA4 gone, privacy policy cookieless); the other three beacons exist only in their PRs; the dm-ops round-5 PRs touch different files each (#103 script, #104 clients.yaml, #105 log/doc, #106 fetcher). Only stray: `claude/github-repos-cleanup-v0jxop` on portfolio, one unmerged commit from an older session (social meta tags) - unrelated to analytics, would merge cleanly. |
+| 7 Oct 26 | **Cloudflare sites live, beacons in PRs** (dm-ops PR #104; lwp-painting #1, kcmcleaning #1, portfolio #1, hwj-valets #7) | Danny created the four Web Analytics sites and supplied the snippets. Tags + account ID into `clients.yaml`; beacon added to all 14 pages (one line each, before `</body>`), including 404s and the three thank-you pages that count enquiries. Remaining: `CLOUDFLARE_API_TOKEN` as a GitHub secret, then verify live and trigger the first pull. |
 | 7 Oct 26 | **Warmer email + day-by-day uptime strip** (PR #103) | Prompt rewritten for a human voice: open with the useful sentence, spoken headings, skip empty sections, no corporate filler. Every accuracy rule kept verbatim. Strip is a table of coloured cells, not a drawn sparkline, because mail clients strip SVG and block remote images. Sample in the workspace previews folder for Danny to approve. |
 | 7 Oct 26 | **Logos in the PDF and email + one-command Cloudflare setup** (PR #101) | Logo beside the client name: PDF from `assets/client-logos/`, email from the client's hosted `logo_url`. Four logos pulled from the client sites and verified reachable. `setup_cloudflare_analytics.py` tested against a mocked API (reuses existing sites, creates missing, writes tags, comments preserved). |
 | 7 Oct 26 | **Cloudflare setup walkthrough** (PR #102) | `docs/CLOUDFLARE-SETUP.md`: Danny's part is account + four hostnames + API token + account ID, then hand over two values. Records why the snippets are manual (IONOS DNS + GitHub Pages, not proxied), the 10-site free limit vs our 4, and what happens after. |
@@ -90,11 +93,10 @@ Ground rules:
 ## Next steps
 
 ### In progress - analytics (Cloudflare Web Analytics)
-1. **Waiting on Danny:** work through `docs/CLOUDFLARE-SETUP.md` - account, four hostnames, API token, account ID - then send the two values.
-2. Then: `python3 scripts/setup_cloudflare_analytics.py` creates any missing sites and writes the site tags into `clients.yaml`.
-3. Add the beacon snippet to each client site (a PR per site, from the site sessions), then test one end-to-end: data appears in Cloudflare, the pull reads it.
-4. Real figures in reports after 5+ coverage days; month-on-month after ~25.
-5. Remaining: dashboard traffic strip; merge #7 (hwj GA4 retirement, already open).
+1. **Waiting on Danny:** create the API token (Account > Account Analytics > Read - read-only is exactly right now the sites exist) and add it as the `CLOUDFLARE_API_TOKEN` GitHub secret. He must do this one himself: the fine-grained PAT cannot write repo secrets (403).
+2. Then: merge the four beacon PRs (lwp-painting #1, kcmcleaning #1, portfolio #1, hwj-valets #7), verify the live pages carry the beacon, and trigger the analytics workflow once by hand to see real data land.
+3. Real figures in reports after 5+ coverage days; month-on-month after ~25.
+4. Remaining: dashboard traffic strip.
 
 ### Then
 6. ~~Warmer monthly email + uptime sparkline~~ - delivered in PR #103; Danny to approve the sample tone.
@@ -113,11 +115,13 @@ Ground rules:
 
 | # | Task | Why | Status |
 |---|---|---|---|
-| 1 | Cloudflare account (free) + API token: Account > Web Analytics:Edit + Account Analytics:Read | Enables Web Analytics for all client sites and lets the daily pull read them | **Waiting** |
+| 1a | ~~Cloudflare account + four Web Analytics sites~~ | Done 7 Oct - four sites exist, snippets supplied | **Done** |
+| 1b | Create API token (Account > Account Analytics > Read - read-only is correct) and add it as the `CLOUDFLARE_API_TOKEN` secret in dm-ops settings | The daily pull cannot read without it | **Waiting** |
 | 2 | Restrict the PageSpeed API key to the PageSpeed API in Google Cloud console | Hardening (optional) | Not started |
 | 3 | ~~Get client logos~~ | Logos found in the sites themselves and honoured in PR #101 | **Done** |
-| 3b | Merge PR #101 (logos + CF setup), PR #102 (walkthrough), PR #103 (warmer email), PR #7 (hwj GA4) | Review | **Waiting** |
-| 3c | Read the warmer email sample (workspace `previews/sample-email-warmer.html`) and approve the tone | Once approved it applies to every future draft | **Waiting** |
+| 3b | ~~PRs #101 (logos + CF setup) and #102 (walkthrough)~~ | Merged 7 Oct | **Done** |
+| 3c | Merge PR #103 (warmer email), PR #104 (site tags), and the four beacon PRs (lwp-painting #1, kcmcleaning #1, portfolio #1, hwj-valets #7) | Review | **Waiting** |
+| 3d | Read the warmer email sample (workspace `previews/sample-email-warmer.html`) and approve the tone | Once approved it applies to every future draft | **Waiting** |
 | 4 | Search Console properties + access for each client | Later phase | Not started |
 
 ---
