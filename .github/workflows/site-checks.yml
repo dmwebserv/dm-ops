@@ -19,9 +19,9 @@ jobs:
           python-version: '3.11'
       - run: pip install pyyaml requests
       - run: python scripts/check_sites.py
-      - run: python scripts/notify.py
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Commit before notifying: the check results are the durable record and
+      # the input to monthly reports, so they must land even if the issue
+      # update below fails (a GitHub API blip used to lose the whole day).
       - name: Commit results
         run: |
           git config user.name "github-actions"
@@ -38,4 +38,10 @@ jobs:
               exit 1
             fi
           done
+      # Rolling-issue notification runs last so a GitHub API problem here can
+      # never cost the day's committed results. See scripts/notify.py for the
+      # behaviour (one issue, updated only when something changes).
+      - run: python scripts/notify.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
