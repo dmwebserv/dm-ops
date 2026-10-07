@@ -263,6 +263,21 @@ def render_email_html(body_markdown, client_name, period_label, summary):
     ssl_display = f"{summary['ssl_days_left_latest']}d" if summary['ssl_days_left_latest'] is not None else "-"
     speed_display = f"{summary['avg_response_ms']}ms" if summary['avg_response_ms'] is not None else "-"
 
+    # Client logo in the email header, loaded from the client's own site over
+    # https. Email clients block data URIs and do not reliably render attached
+    # images inline, so a hosted URL is the only dependable approach - and each
+    # client's site is already serving its own logo. Missing URL or a blocked
+    # image degrades to just the name, which is perfectly fine.
+    logo_url = (summary.get("logo_url") or "").strip()
+    logo_cell = ""
+    if logo_url:
+        logo_cell = (
+            '<td style="vertical-align:middle; padding-right:12px;">'
+            f'<img src="{logo_url}" width="42" height="42" alt="" '
+            'style="display:block; width:42px; height:42px; border-radius:8px;">'
+            '</td>'
+        )
+
     # Second stat strip, visitors - only rendered when there are real figures.
     # No visitor row on a report that has no analytics: an empty or zeroed strip
     # would tell the client something false about their traffic.
@@ -308,9 +323,16 @@ def render_email_html(body_markdown, client_name, period_label, summary):
           </tr>
           <tr>
             <td style="padding:28px 32px 8px 32px;">
-              <div style="color:#888888; font-size:12px; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:4px;">Website Health Update</div>
-              <div style="color:#101513; font-size:20px; font-weight:600;">{client_name}</div>
-              <div style="color:#888888; font-size:13px;">{period_label}</div>
+              <div style="color:#888888; font-size:12px; text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px;">Website Health Update</div>
+              <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+                <tr>
+                  {logo_cell}
+                  <td style="vertical-align:middle;">
+                    <div style="color:#101513; font-size:20px; font-weight:600;">{client_name}</div>
+                    <div style="color:#888888; font-size:13px;">{period_label}</div>
+                  </td>
+                </tr>
+              </table>
             </td>
           </tr>
           <tr>
@@ -429,6 +451,7 @@ def main():
         # the email template and the PDF all read from one place. None when
         # this client has no meaningful analytics yet - see load_analytics().
         summary["analytics"] = load_analytics(client["id"])
+        summary["logo_url"] = client.get("logo_url") or ""
         if summary["analytics"]:
             a = summary["analytics"]
             print(f"Analytics for {client['name']}: {a['pageviews']} page views over {a['coverage_days']} days"
@@ -498,7 +521,7 @@ def main():
         try:
             from generate_pdf import build_report_pdf
             pdf_path = f"{client_dir}/{month_str}.pdf"
-            build_report_pdf(client["name"], period_label, full_doc, summary, pdf_path)
+            build_report_pdf(client["name"], period_label, full_doc, summary, pdf_path, client_id=client["id"])
         except Exception as e:
             print(f"PDF generation failed for {client['name']} (sending email without it): {e}")
             pdf_path = None

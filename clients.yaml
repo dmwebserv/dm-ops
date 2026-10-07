@@ -35,6 +35,7 @@ clients:
   - id: lwp
     name: LWP Painting & Decorating
     url: https://lwppaintingdecorating.co.uk
+    logo_url: "https://lwppaintingdecorating.co.uk/images/favicon.png"
     care_plan: true
     contact_name: "Louis"
     contact_email: "info@lwppaintingdecorating.co.uk"
@@ -45,6 +46,7 @@ clients:
   - id: kcm
     name: KCM Cleaning
     url: https://kcmcleaning.co.uk
+    logo_url: "https://kcmcleaning.co.uk/images/favicon.png"
     care_plan: true
     contact_name: "Kieran"
     contact_email: "info@kcmcleaning.co.uk"
@@ -55,6 +57,7 @@ clients:
   - id: hwj
     name: HWJ Valets
     url: https://hwjvalets.co.uk
+    logo_url: "https://hwjvalets.co.uk/images/logo.png"
     care_plan: true
     contact_name: "Harry"
     contact_email: "harry@hwjvalets.co.uk"
@@ -68,6 +71,7 @@ clients:
   - id: dmws
     name: DM Web Services
     url: https://dmwebservices.co.uk
+    logo_url: "https://dmwebservices.co.uk/images/favicon.png"
     care_plan: false
     contact_name: "Danny"
     contact_email: "danny@dmwebservices.co.uk"
