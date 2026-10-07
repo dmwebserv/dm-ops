@@ -7,17 +7,15 @@ business:
   care_plan_monthly_value: 30
   anthropic_model: "claude-sonnet-4-6"
 
-  # Optional: free Google PageSpeed Insights API key. Enables the weekly
-  # performance / Core Web Vitals part of the SEO scan. Without it that check
-  # is skipped (the keyless quota is shared by all anonymous callers and is
-  # almost always exhausted). Get one free: Google Cloud Console -> APIs &
-  # Services -> enable "PageSpeed Insights API" -> Credentials -> API key.
-  # pagespeed_api_key: ""
+  # Google PageSpeed Insights API key - enables the weekly performance /
+  # Core Web Vitals check. Free; restrict it to the PageSpeed Insights API in
+  # Google Cloud console if you want to limit where it can be used.
+  pagespeed_api_key: "AIzaSyBFVV3WplPgsLXcZHVlKK-Uy2E2o1-yEVg"
 
-  # Optional: heartbeat ping URL (e.g. from healthchecks.io, free tier).
-  # Pinged after every successful daily check run, so you get alerted if the
-  # automation ITSELF stops - the one failure nothing else can see.
-  # heartbeat_url: ""
+  # Heartbeat ping URL (healthchecks.io). Pinged after every successful check
+  # run, so you get alerted if the automation ITSELF stops - the one failure
+  # nothing else can see.
+  heartbeat_url: "https://hc-ping.com/12c0881f-1976-4af3-ac00-23c6cd4b825a"
   competitors:
     - name: "RIOT Studio"
       url: "https://riotcolchester.com/pricing"
@@ -42,5 +40,29 @@ clients:
     contact_name: "Kieran"
     contact_email: "info@kcmcleaning.co.uk"
     notes: ""
+
+  - id: hwj
+    name: HWJ Valets
+    url: https://hwjvalets.co.uk
+    care_plan: true
+    contact_name: "Harry"
+    contact_email: "harry@hwjvalets.co.uk"
+    notes: "Bringing HWJ properly into monitoring + reporting. care_plan set true so
+      monthly drafts are generated - test_mode keeps them with Danny until confirmed. NOTE: analytics on
+      this site is half-built (GA4 loader with a placeholder ID + a consent banner that
+      currently shows to visitors) - see the hwj-valets repo session."
+
+  - id: dmws
+    name: DM Web Services
+    url: https://dmwebservices.co.uk
+    care_plan: false
+    contact_name: "Danny"
+    contact_email: "danny@dmwebservices.co.uk"
+    notes: "Our own site, monitored but never reported on - care_plan false keeps report
+      generation off. A broken agency site is a broken shop window."
+
+  # NOTE: silvertonbuildersmerchants.com deliberately NOT listed. That is Danny's
+  # day job, not a DM Web Services client - do not add it here or it will end up
+  # in client reporting. (Learned the hard way: assumed client, corrected 7 Oct.)
 
 
