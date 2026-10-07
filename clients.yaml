@@ -6,6 +6,18 @@ business:
   force_send_for_testing: true
   care_plan_monthly_value: 30
   anthropic_model: "claude-sonnet-4-6"
+
+  # Optional: free Google PageSpeed Insights API key. Enables the weekly
+  # performance / Core Web Vitals part of the SEO scan. Without it that check
+  # is skipped (the keyless quota is shared by all anonymous callers and is
+  # almost always exhausted). Get one free: Google Cloud Console -> APIs &
+  # Services -> enable "PageSpeed Insights API" -> Credentials -> API key.
+  # pagespeed_api_key: ""
+
+  # Optional: heartbeat ping URL (e.g. from healthchecks.io, free tier).
+  # Pinged after every successful daily check run, so you get alerted if the
+  # automation ITSELF stops - the one failure nothing else can see.
+  # heartbeat_url: ""
   competitors:
     - name: "RIOT Studio"
       url: "https://riotcolchester.com/pricing"
