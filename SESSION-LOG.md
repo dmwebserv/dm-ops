@@ -5,7 +5,7 @@ It lives in the repo so any session (this chat, a new chat, Claude Code, any oth
 picks up in exactly the same place. **Update it after every meaningful change** - see
 "How to use this file" at the bottom.
 
-**Last updated:** 7 October 2026 (round 5: logos, setup walkthrough, warmer email, Cloudflare sites live + beacons)
+**Last updated:** 7 October 2026 (round 5: Cloudflare sites live, beacons in PRs, live-API fetch fix)
 
 ---
 
@@ -61,6 +61,8 @@ Ground rules:
 
 | Date | Change | Notes |
 |---|---|---|
+| 7 Oct 26 | **Cloudflare page breakdown fixed before it shipped broken** (PR #106) | Tested against the live API with Danny's token: the RUM dimension is `requestPath`, not `path`, so top pages and the enquiry count would have been silently empty in every report. Fixed, and `KNOWN_DIMENSIONS` now fails loudly on any future schema typo. Lesson in KNOWLEDGE.md: mocks prove logic, never schema. Verified: all four clients return zero errors for every query shape. |
+| 7 Oct 26 | **Duplication audit** | Checked for doubled work across branches and live sites. Result: none. HWJ merged and live (beacon token verified on the live page, GA4 gone, privacy policy cookieless); the other three beacons exist only in their PRs; the dm-ops round-5 PRs touch different files each (#103 script, #104 clients.yaml, #105 log/doc, #106 fetcher). Only stray: `claude/github-repos-cleanup-v0jxop` on portfolio, one unmerged commit from an older session (social meta tags) - unrelated to analytics, would merge cleanly. |
 | 7 Oct 26 | **Cloudflare sites live, beacons in PRs** (dm-ops PR #104; lwp-painting #1, kcmcleaning #1, portfolio #1, hwj-valets #7) | Danny created the four Web Analytics sites and supplied the snippets. Tags + account ID into `clients.yaml`; beacon added to all 14 pages (one line each, before `</body>`), including 404s and the three thank-you pages that count enquiries. Remaining: `CLOUDFLARE_API_TOKEN` as a GitHub secret, then verify live and trigger the first pull. |
 | 7 Oct 26 | **Warmer email + day-by-day uptime strip** (PR #103) | Prompt rewritten for a human voice: open with the useful sentence, spoken headings, skip empty sections, no corporate filler. Every accuracy rule kept verbatim. Strip is a table of coloured cells, not a drawn sparkline, because mail clients strip SVG and block remote images. Sample in the workspace previews folder for Danny to approve. |
 | 7 Oct 26 | **Logos in the PDF and email + one-command Cloudflare setup** (PR #101) | Logo beside the client name: PDF from `assets/client-logos/`, email from the client's hosted `logo_url`. Four logos pulled from the client sites and verified reachable. `setup_cloudflare_analytics.py` tested against a mocked API (reuses existing sites, creates missing, writes tags, comments preserved). |
