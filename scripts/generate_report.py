@@ -105,6 +105,37 @@ def load_analytics(client_id):
     return summary
 
 
+def load_search_console(client_id):
+    """Search performance for a client, from the weekly Search Console pull.
+
+    Returns None when there is genuinely nothing to say - no property shared
+    yet, no snapshots, or a window with no impressions at all (a site nobody
+    is finding is NOT the same as a site with "0 clicks", and for a business
+    owner the two read very differently). Absent is the only honest option
+    until the data can carry a sentence.
+
+    Shape mirrors load_analytics(): everything the prompt may cite, or None.
+    """
+    path = "logs/search-console/latest.json"
+    if not os.path.exists(path):
+        return None
+    try:
+        rows = json.load(open(path))
+    except (json.JSONDecodeError, OSError):
+        return None
+    row = next((r for r in rows if r.get("id") == client_id), None)
+    if not row or row.get("clicks") is None or not row.get("impressions"):
+        return None
+    return {
+        "clicks": row["clicks"],
+        "impressions": row["impressions"],
+        "ctr": row.get("ctr"),
+        "position": row.get("position"),
+        "top_queries": row.get("top_queries") or [],
+        "coverage_days": row.get("coverage_days"),
+    }
+
+
 def summarise(records):
     if not records:
         return None
@@ -242,6 +273,32 @@ def draft_report(client_name, contact_name, sender_name, summary, period_label, 
                 f"- Counting only started part-way through this period ({a.get('coverage_days')} days of data). Say that plainly - "
                 "do not present it as a full month's traffic.\n"
             )
+
+    # Search Console - what people typed to find the site. Folded into the
+    # visitor paragraph rather than given its own heading: to a business owner
+    # "how they found you" and "that they found you" are one story.
+    sc = summary.get("search")
+    if sc:
+        lines = [
+            f"- Times the site appeared in Google search results: {sc['impressions']}",
+            f"- People who clicked through from Google: {sc['clicks']}",
+        ]
+        if sc.get("position") is not None:
+            lines.append(f"- Average position in the results: {sc['position']}")
+        if sc.get("top_queries"):
+            tops = ", ".join(f"\"{q['query']}\" ({q['clicks']} clicks)" for q in sc["top_queries"][:3])
+            lines.append(f"- What people searched to find the site: {tops}")
+        visitors_block += (
+            "\nSearch data (from Google Search Console, over the last "
+            + str(sc.get("coverage_days") or 28) + " days):\n" + "\n".join(lines) + "\n"
+        )
+        visitors_rules += (
+            "- The search figures are separate from the visitor figures: they count appearances in Google results "
+            "and clicks from those results. Do not add them to or confuse them with visits.\n"
+            "- If you use the search figures, keep it to one natural sentence (e.g. what people searched for, or how "
+            "often the site appeared). Do not quote the average position unless it is under 10 - a position of 20 "
+            "sounds gloomy without context and is not worth raising unless the client asks.\n"
+        )
 
     prompt = f"""You are writing a short monthly update to a small business client about their website, on behalf of {sender_name}, a freelance web designer. The client is a busy tradesperson or small business owner: not technical, not interested in a system report, and probably reading this on their phone. Write the way you would talk to them on the phone - warm, plain, direct, human. Contractions are fine. Short sentences. "I checked your site thirty times this month" beats "the system ran 30 automated checks".
 
@@ -531,6 +588,7 @@ def main():
         # the email template and the PDF all read from one place. None when
         # this client has no meaningful analytics yet - see load_analytics().
         summary["analytics"] = load_analytics(client["id"])
+        summary["search"] = load_search_console(client["id"])
         summary["logo_url"] = client.get("logo_url") or ""
         if summary["analytics"]:
             a = summary["analytics"]
