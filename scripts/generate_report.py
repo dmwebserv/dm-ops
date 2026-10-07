@@ -141,6 +141,22 @@ def summarise(records):
     domain_values = [r["domain_days_left"] for r in records if r.get("domain_days_left") is not None]
     domain_latest = domain_values[-1] if domain_values else None
 
+    # Per-day uptime, for the strip in the email. Bucketed by day because runs
+    # are twice-daily and one block per day tells the real story (two blocks a
+    # day would just be noise). Same downtime definition as the headline figure:
+    # reachable and no server error.
+    by_day = {}
+    for r in records:
+        day = r["checked_at"][:10]
+        bucket = by_day.setdefault(day, {"total": 0, "up": 0})
+        bucket["total"] += 1
+        if not any("unreachable" in e or "Server error" in e for e in r.get("errors", [])):
+            bucket["up"] += 1
+    daily_uptime = [
+        {"date": day, "pct": round(b["up"] / b["total"] * 100, 1)}
+        for day, b in sorted(by_day.items()) if b["total"]
+    ]
+
     return {
         "checks_run": total,
         "uptime_pct": uptime_pct,
@@ -148,6 +164,7 @@ def summarise(records):
         "issues": all_errors,
         "ssl_days_left_latest": ssl_latest,
         "domain_days_left_latest": domain_latest,
+        "daily_uptime": daily_uptime,
     }
 
 def needs_human_review(summary):
@@ -226,7 +243,7 @@ def draft_report(client_name, contact_name, sender_name, summary, period_label, 
                 "do not present it as a full month's traffic.\n"
             )
 
-    prompt = f"""You are writing a short, plain-English monthly website health update for a small business client of a freelance web designer. The client is not technical. Be warm but factual, no fluff, no vague marketing language. Focus on business value, not jargon.
+    prompt = f"""You are writing a short monthly update to a small business client about their website, on behalf of {sender_name}, a freelance web designer. The client is a busy tradesperson or small business owner: not technical, not interested in a system report, and probably reading this on their phone. Write the way you would talk to them on the phone - warm, plain, direct, human. Contractions are fine. Short sentences. "I checked your site thirty times this month" beats "the system ran 30 automated checks".
 
 This is a one-way informational update, not a conversation - do not ask the client questions or invite them to choose between options; state what will happen next as a plain fact.
 
@@ -245,16 +262,77 @@ Data:
 {domain_line}- Issues detected during this period:
 {issues_text}
 {visitors_block}
-Write a short update (150-250 words, a little more if there is visitor data) covering: what was monitored, what's working well, anything that needed attention, and one sentence on what's next. If there were no issues, say so plainly and positively without over-claiming.
+Shape it like this:
+- Open with the most useful sentence of the month - usually uptime and what it means for them - not with a description of the checking system.
+- Then three or four short sections under plain, spoken headings (think "How your site did", "Anything worth knowing", "What's next"). Use your judgement over those exact words, and skip any section with nothing real to say rather than filling space.
+- If there were no issues, say so plainly and warmly without over-claiming.
+- Close with one genuine sentence, then sign off.
+
+Keep it tight: 150-220 words (a little more when there is visitor data).
 
 Critical accuracy rules, these override tone:
 - The data above is automated monitoring only. It records what was DETECTED. It contains no record of any repair work.
 - Therefore never promise or imply that any work will happen, is happening, or has happened. Banned phrasing includes "will be fixed", "will be handled", "will be sorted", "being renewed", "taken care of", "ahead of expiry", and anything similar. The only permitted status wording is that something "has been flagged" or "is being looked into".
 - Never promise a specific future date, deadline, or completion time.
 - Never state a calendar date that is not given above. If told a number of days, say the number of days, do not convert it into a month or date.
-- Do not invent any figure not given above.{visitors_rules}"""
+- Do not invent any figure not given above.
+- No marketing language, no filler ("we're pleased to report"), and no corporate words like "leverage", "utilise" or "solutions".{visitors_rules}"""
 
     return call_claude(ANTHROPIC_API_KEY, model, prompt, 600)
+
+def _uptime_strip_html(summary):
+    """A thin per-day uptime strip: one block per day the site was checked.
+
+    A table of coloured cells rather than a drawn sparkline, because email
+    clients strip SVGs and block remote images but they all render a background
+    colour on a table cell. Rendered only with 5+ days of data - a two-block
+    strip is a worse answer than none, same principle as the visitor section.
+
+    Colour is uptime only: green means every check passed that day, amber means
+    some passed and some did not, red means the site was unreachable all day.
+    Anything not green is therefore a flagged day, and the caption says so
+    without claiming the body below mentions it.
+    """
+    daily = summary.get("daily_uptime") or []
+    if len(daily) < 5:
+        return ""
+
+    cells = []
+    flagged = False
+    width = round(100 / len(daily), 2)
+    for i, d in enumerate(daily):
+        pct = d.get("pct") or 0
+        if pct >= 100:
+            colour = "#c9d2cc"   # brand sage: every check passed
+        elif pct > 0:
+            colour = "#e0b055"   # some checks failed
+            flagged = True
+        else:
+            colour = "#c0574f"   # unreachable all day
+            flagged = True
+        # The gap between blocks is a right border, not spacer cells - half the
+        # markup, and nothing for a client to collapse.
+        border = "" if i == len(daily) - 1 else "border-right:2px solid #ffffff;"
+        cells.append(
+            f'<td width="{width}%" style="background-color:{colour}; height:20px; '
+            f'line-height:20px; font-size:0; {border}">&nbsp;</td>'
+        )
+
+    legend = "Green means every check passed."
+    if flagged:
+        legend += " The other colours are days with something flagged."
+
+    return f"""
+          <tr>
+            <td style="padding:6px 32px 8px 32px;">
+              <div style="color:#888888; font-size:11px; text-transform:uppercase; letter-spacing:0.04em; margin-bottom:6px;">Day by day - {len(daily)} days checked</div>
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+                <tr>{''.join(cells)}</tr>
+              </table>
+              <div style="color:#999999; font-size:12px; line-height:1.5; margin-top:6px;">Each block is one day. {legend}</div>
+            </td>
+          </tr>"""
+
 
 def render_email_html(body_markdown, client_name, period_label, summary):
     import markdown as md
@@ -293,6 +371,8 @@ def render_email_html(body_markdown, client_name, period_label, summary):
               </table>
             </td>
           </tr>"""
+
+    uptime_strip = _uptime_strip_html(summary)
 
     return f"""\
 <!DOCTYPE html>
@@ -334,7 +414,7 @@ def render_email_html(body_markdown, client_name, period_label, summary):
                 </tr>
               </table>
             </td>
-          </tr>{visitors_row}
+          </tr>{visitors_row}{uptime_strip}
           <tr>
             <td style="padding:20px 32px 32px 32px; color:#1a1a1a; font-size:15px; line-height:1.6;">
               {content_html}
