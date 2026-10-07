@@ -36,14 +36,14 @@ Ground rules:
 
 ## Current status
 
-**All merged to `main` as of 7 Oct 2026:**
+**All merged to `main` as of 7 Oct 2026** (round 5 fully merged; beacons verified live on all four sites):
 
 | Area | State |
 |---|---|
 | Site monitoring | Twice daily (8am + 6pm UTC): uptime, SSL expiry, domain expiry (RDAP), homepage links, sitemap inner-page crawl, form depth (endpoint + success page + honeypot), response time. Retries before alarming. One rolling GitHub issue, auto-closes when clear. |
 | SEO scan | Weekly: title/meta/H1/alt/OG/viewport/robots/sitemap/word count **plus Google PageSpeed** (mobile score, LCP, CLS, TBT, page weight) - needs `business.pagespeed_api_key` (set). |
 | Monthly report | Claude-drafted in a talk-to-them tone (PR #103), guest by Danny, checked by a deterministic promise guard + a QC pass, emailed via Resend with a **branded PDF attached**. Holds for review on anomalies. |
-| Analytics | Cloudflare Web Analytics (cookieless). Daily pull at 9am into `logs/analytics/`. Report gains a "Your visitors" section: visits, page views, top pages, sources, devices, **enquiries** (success-page views), and month-on-month once two periods exist. Honest by design: no figures at all until a client has a site_tag and 5+ days of data (never a false zero). Danny's four sites are live and the tags are in `clients.yaml`; beacons are in PRs on the four site repos. **Waiting on the API token** (read-only Account Analytics is enough) to be added as the `CLOUDFLARE_API_TOKEN` GitHub secret. Until then the pull cannot read data, and reports show nothing rather than a false zero. |
+| Analytics | Cloudflare Web Analytics (cookieless). Daily pull at 9am into `logs/analytics/`. Report gains a "Your visitors" section: visits, page views, top pages, sources, devices, **enquiries** (success-page views), and month-on-month once two periods exist. Honest by design: no figures at all until a client has a site_tag and 5+ days of data (never a false zero). All four sites carry the beacon (verified live 7 Oct). Tags in `clients.yaml`. **Waiting on the API token** (read-only Account Analytics is enough) as the `CLOUDFLARE_API_TOKEN` GitHub secret, then one manual workflow run. Until then reports show nothing rather than a false zero. |
 | Dashboard | Weekly rebuild: revenue, client health, uptime sparkline (per-day), SEO findings **+ PageSpeed strip**, competitors, review queue, workflow status. |
 | Heartbeat | `business.heartbeat_url` pinged after each successful check run (healthchecks.io). |
 | Onboarding | `python3 scripts/add_client.py ...` adds a client + prints the full checklist. |
@@ -61,6 +61,7 @@ Ground rules:
 
 | Date | Change | Notes |
 |---|---|---|
+| 7 Oct 26 | **Round 5 complete: everything merged, beacons verified live** | All six PRs merged (#104 tags, #105 log, #106 fetch fix, and the three site beacons). Checked the live pages: all four sites serve the correct token, thank-you pages included. Zero pageviews so far, which is correct - the beacons went live minutes ago and nobody has visited since. Remaining: the `CLOUDFLARE_API_TOKEN` secret, then one manual workflow run. |
 | 7 Oct 26 | **Cloudflare page breakdown fixed before it shipped broken** (PR #106) | Tested against the live API with Danny's token: the RUM dimension is `requestPath`, not `path`, so top pages and the enquiry count would have been silently empty in every report. Fixed, and `KNOWN_DIMENSIONS` now fails loudly on any future schema typo. Lesson in KNOWLEDGE.md: mocks prove logic, never schema. Verified: all four clients return zero errors for every query shape. |
 | 7 Oct 26 | **Duplication audit** | Checked for doubled work across branches and live sites. Result: none. HWJ merged and live (beacon token verified on the live page, GA4 gone, privacy policy cookieless); the other three beacons exist only in their PRs; the dm-ops round-5 PRs touch different files each (#103 script, #104 clients.yaml, #105 log/doc, #106 fetcher). Only stray: `claude/github-repos-cleanup-v0jxop` on portfolio, one unmerged commit from an older session (social meta tags) - unrelated to analytics, would merge cleanly. |
 | 7 Oct 26 | **Cloudflare sites live, beacons in PRs** (dm-ops PR #104; lwp-painting #1, kcmcleaning #1, portfolio #1, hwj-valets #7) | Danny created the four Web Analytics sites and supplied the snippets. Tags + account ID into `clients.yaml`; beacon added to all 14 pages (one line each, before `</body>`), including 404s and the three thank-you pages that count enquiries. Remaining: `CLOUDFLARE_API_TOKEN` as a GitHub secret, then verify live and trigger the first pull. |
