@@ -144,7 +144,12 @@ def _draw_page(canvas, doc, client_name, period_label):
 
 
 def _stat_cells(summary):
-    """The stat strip values, in the same order and wording as the email."""
+    """The stat strip values, in the same order and wording as the email.
+
+    Visitor figures join the strip only when real numbers exist - a client with
+    no analytics must not get a "0 VISITS" cell (see load_analytics in
+    generate_report.py for the same rule).
+    """
     cells = []
     if summary.get("uptime_pct") is not None:
         cells.append((f"{summary['uptime_pct']}%", "UPTIME"))
@@ -154,6 +159,13 @@ def _stat_cells(summary):
         cells.append((f"{summary['ssl_days_left_latest']}d", "SSL LEFT"))
     if summary.get("domain_days_left_latest") is not None:
         cells.append((f"{summary['domain_days_left_latest']}d", "DOMAIN LEFT"))
+    a = summary.get("analytics")
+    if a:
+        if a.get("visits") is not None:
+            cells.append((f"{a['visits']}", "VISITS"))
+        cells.append((f"{a['pageviews']}", "PAGE VIEWS"))
+        if a.get("enquiries") is not None:
+            cells.append((f"{a['enquiries']}", "ENQUIRIES"))
     return cells
 
 

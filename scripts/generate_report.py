@@ -37,6 +37,74 @@ def load_history_for_client(client_id, days_back=DAYS_BACK):
                 records.append(r)
     return records
 
+def load_analytics(client_id):
+    """Latest visitor figures for a client, from the archived daily snapshots.
+
+    Returns None when there is genuinely nothing to say - no site_tag yet, no
+    snapshots, or too little data to be meaningful. The rule that matters: a
+    client with analytics simply not wired up must NEVER be shown as "0
+    visitors", because that is a lie about their traffic. Absent, or a plain
+    statement that counting has just started, are the only honest options.
+
+    Monthly comparison works on the rolling 30-day windows the snapshots carry:
+    the newest snapshot vs the oldest one that is at least ~25 days older. No
+    old snapshot means no comparison is offered (never an invented one).
+    """
+    snapshots = []
+    for path in sorted(glob.glob("logs/analytics/history/*.json")):
+        name = os.path.basename(path).replace(".json", "")
+        try:
+            when = datetime.strptime(name, "%Y-%m-%dT%H-%M").replace(tzinfo=timezone.utc)
+        except ValueError:
+            continue
+        snapshots.append((when, path))
+    if not snapshots:
+        return None
+
+    def entry_at(path):
+        try:
+            for row in json.load(open(path)):
+                if row.get("id") == client_id:
+                    return row
+        except (json.JSONDecodeError, OSError):
+            return None
+        return None
+
+    latest_when, latest_path = snapshots[-1]
+    latest = entry_at(latest_path)
+    if not latest or not latest.get("pageviews"):
+        return None
+    if (latest.get("coverage_days") or 0) < 5:
+        # A couple of days of data would undersell a quiet site and invite
+        # false conclusions in a client email. Wait until it means something.
+        return None
+
+    summary = {
+        "pageviews": latest.get("pageviews"),
+        "visits": latest.get("visits"),
+        "enquiries": latest.get("enquiries"),
+        "top_pages": latest.get("top_pages") or [],
+        "top_sources": latest.get("top_sources") or [],
+        "devices": latest.get("devices") or {},
+        "coverage_days": latest.get("coverage_days"),
+        "window_days": DAYS_BACK,
+    }
+
+    # Month-on-month, only when a genuinely older snapshot exists.
+    older = [(w, p) for (w, p) in snapshots if (latest_when - w).days >= 25]
+    if older:
+        prev = entry_at(older[-1][1])
+        if prev and prev.get("pageviews"):
+            summary["previous_pageviews"] = prev["pageviews"]
+            summary["change_pct"] = round(
+                (summary["pageviews"] - prev["pageviews"]) / prev["pageviews"] * 100
+            )
+    else:
+        summary["first_period"] = True
+
+    return summary
+
+
 def summarise(records):
     if not records:
         return None
@@ -110,6 +178,54 @@ def draft_report(client_name, contact_name, sender_name, summary, period_label, 
     if summary.get("domain_days_left_latest") is not None:
         domain_line = f"- Domain registration valid for: {summary['domain_days_left_latest']} more days\n"
 
+    # Visitor block, built only from analytics figures that actually exist.
+    a = summary.get("analytics")
+    visitors_block = ""
+    visitors_rules = ""
+    if a:
+        lines = []
+        if a.get("visits") is not None:
+            lines.append(f"- Visits: {a['visits']}")
+        lines.append(f"- Page views: {a['pageviews']}")
+        if a.get("enquiries") is not None:
+            lines.append(f"- Enquiries received through the website form: {a['enquiries']}")
+        if a.get("top_pages"):
+            tops = ", ".join(f"{p['path']} ({p['views']} views)" for p in a["top_pages"][:4])
+            lines.append(f"- Most-viewed pages: {tops}")
+        if a.get("top_sources"):
+            srcs = ", ".join(f"{s['source']} ({s['views']})" for s in a["top_sources"][:4])
+            lines.append(f"- Where visitors came from: {srcs}")
+        if a.get("devices"):
+            total = sum(a["devices"].values()) or 1
+            mob = a["devices"].get("mobile", 0)
+            lines.append(f"- Devices: about {round(mob / total * 100)}% mobile, "
+                         f"{round(a['devices'].get('desktop', 0) / total * 100)}% desktop")
+        if a.get("change_pct") is not None:
+            direction = "up" if a["change_pct"] >= 0 else "down"
+            lines.append(f"- Compared with the previous 30 days: {direction} {abs(a['change_pct'])}% in page views")
+        visitors_block = (
+            "\nVisitor data (from cookieless analytics, collected automatically - these are real people, bots filtered out):\n"
+            + "\n".join(lines) + "\n"
+        )
+        visitors_rules = (
+            "\n- The visitor numbers cover the last " + str(a.get("window_days", 30)) + " days and are grounded in the data above. "
+            "Include ONE short paragraph about visitors (roughly 2-3 sentences): the headline number, anything genuinely interesting "
+            "in the pages or sources, and the enquiry figure if it is there. Give it the heading \"Your visitors\". "
+            "Write it for a business owner, not an analyst.\n"
+            "- If the page-view figure and the visit figure are both given, prefer \"visits\" for the headline number and use "
+            "page views only if visits are absent.\n"
+        )
+        if a.get("first_period"):
+            visitors_rules += (
+                "- This is the first period with visitor data, so there is nothing to compare against yet. Say plainly that "
+                "this month is the starting point and that next month's update will show how it has changed.\n"
+            )
+        if (a.get("coverage_days") or 30) < 25:
+            visitors_rules += (
+                f"- Counting only started part-way through this period ({a.get('coverage_days')} days of data). Say that plainly - "
+                "do not present it as a full month's traffic.\n"
+            )
+
     prompt = f"""You are writing a short, plain-English monthly website health update for a small business client of a freelance web designer. The client is not technical. Be warm but factual, no fluff, no vague marketing language. Focus on business value, not jargon.
 
 This is a one-way informational update, not a conversation - do not ask the client questions or invite them to choose between options; state what will happen next as a plain fact.
@@ -128,15 +244,15 @@ Data:
 - SSL certificate valid for: {summary['ssl_days_left_latest']} more days
 {domain_line}- Issues detected during this period:
 {issues_text}
-
-Write a short update (150-250 words) covering: what was monitored, what's working well, anything that needed attention, and one sentence on what's next. If there were no issues, say so plainly and positively without over-claiming.
+{visitors_block}
+Write a short update (150-250 words, a little more if there is visitor data) covering: what was monitored, what's working well, anything that needed attention, and one sentence on what's next. If there were no issues, say so plainly and positively without over-claiming.
 
 Critical accuracy rules, these override tone:
 - The data above is automated monitoring only. It records what was DETECTED. It contains no record of any repair work.
 - Therefore never promise or imply that any work will happen, is happening, or has happened. Banned phrasing includes "will be fixed", "will be handled", "will be sorted", "being renewed", "taken care of", "ahead of expiry", and anything similar. The only permitted status wording is that something "has been flagged" or "is being looked into".
 - Never promise a specific future date, deadline, or completion time.
 - Never state a calendar date that is not given above. If told a number of days, say the number of days, do not convert it into a month or date.
-- Do not invent any figure not given above."""
+- Do not invent any figure not given above.{visitors_rules}"""
 
     return call_claude(ANTHROPIC_API_KEY, model, prompt, 600)
 
@@ -146,6 +262,37 @@ def render_email_html(body_markdown, client_name, period_label, summary):
 
     ssl_display = f"{summary['ssl_days_left_latest']}d" if summary['ssl_days_left_latest'] is not None else "-"
     speed_display = f"{summary['avg_response_ms']}ms" if summary['avg_response_ms'] is not None else "-"
+
+    # Second stat strip, visitors - only rendered when there are real figures.
+    # No visitor row on a report that has no analytics: an empty or zeroed strip
+    # would tell the client something false about their traffic.
+    a = summary.get("analytics")
+    visitors_row = ""
+    if a:
+        cells = []
+        if a.get("visits") is not None:
+            cells.append((a["visits"], "Visits"))
+        cells.append((a["pageviews"], "Page Views"))
+        if a.get("enquiries") is not None:
+            cells.append((a["enquiries"], "Enquiries"))
+        cell_html = ""
+        for i, (value, label) in enumerate(cells):
+            if i:
+                cell_html += '<td width="4%"></td>'
+            cell_html += (
+                '<td width="{}%" align="center" style="background-color:#f9f9f9; border-radius:6px; padding:14px 8px;">'
+                '<div style="color:#101513; font-size:20px; font-weight:700;">{}</div>'
+                '<div style="color:#888888; font-size:11px; text-transform:uppercase; letter-spacing:0.04em; margin-top:2px;">{}</div>'
+                '</td>'.format(round(92 / len(cells)), value, label)
+            )
+        visitors_row = f"""
+          <tr>
+            <td style="padding:4px 32px 8px 32px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                <tr>{cell_html}</tr>
+              </table>
+            </td>
+          </tr>"""
 
     return f"""\
 <!DOCTYPE html>
@@ -187,7 +334,7 @@ def render_email_html(body_markdown, client_name, period_label, summary):
                 </tr>
               </table>
             </td>
-          </tr>
+          </tr>{visitors_row}
           <tr>
             <td style="padding:20px 32px 32px 32px; color:#1a1a1a; font-size:15px; line-height:1.6;">
               {content_html}
@@ -277,6 +424,18 @@ def main():
         if not summary:
             print(f"No data yet for {client['name']} - skipping.")
             continue
+
+        # Visitor figures ride along inside the same summary so the prompt,
+        # the email template and the PDF all read from one place. None when
+        # this client has no meaningful analytics yet - see load_analytics().
+        summary["analytics"] = load_analytics(client["id"])
+        if summary["analytics"]:
+            a = summary["analytics"]
+            print(f"Analytics for {client['name']}: {a['pageviews']} page views over {a['coverage_days']} days"
+                  + (f", {a['enquiries']} enquiries" if a.get("enquiries") is not None else "")
+                  + (" (first period - no comparison yet)" if a.get("first_period") else ""))
+        else:
+            print(f"No visitor data for {client['name']} yet (no site_tag or too little data) - report continues without it.")
 
         report_text = draft_report(client["name"], contact_name, sender_name, summary, period_label, model)
         hold_reasons = [] if force_send_for_testing else needs_human_review(summary)
