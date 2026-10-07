@@ -5,7 +5,7 @@ It lives in the repo so any session (this chat, a new chat, Claude Code, any oth
 picks up in exactly the same place. **Update it after every meaningful change** - see
 "How to use this file" at the bottom.
 
-**Last updated:** 7 October 2026 (round 5: logos, setup walkthrough, warmer email, Cloudflare sites live + beacons) (Cloudflare analytics integration built)
+**Last updated:** 7 October 2026 (round 5: logos, setup walkthrough, warmer email, Cloudflare sites live + beacons)
 
 ---
 
@@ -117,8 +117,9 @@ Ground rules:
 | 1b | Create API token (Account > Account Analytics > Read - read-only is correct) and add it as the `CLOUDFLARE_API_TOKEN` secret in dm-ops settings | The daily pull cannot read without it | **Waiting** |
 | 2 | Restrict the PageSpeed API key to the PageSpeed API in Google Cloud console | Hardening (optional) | Not started |
 | 3 | ~~Get client logos~~ | Logos found in the sites themselves and honoured in PR #101 | **Done** |
-| 3b | Merge PR #101 (logos + CF setup), PR #102 (walkthrough), PR #103 (warmer email), PR #104 (site tags), and the four beacon PRs (lwp-painting #1, kcmcleaning #1, portfolio #1, hwj-valets #7) | Review | **Waiting** |
-| 3c | Read the warmer email sample (workspace `previews/sample-email-warmer.html`) and approve the tone | Once approved it applies to every future draft | **Waiting** |
+| 3b | ~~PRs #101 (logos + CF setup) and #102 (walkthrough)~~ | Merged 7 Oct | **Done** |
+| 3c | Merge PR #103 (warmer email), PR #104 (site tags), and the four beacon PRs (lwp-painting #1, kcmcleaning #1, portfolio #1, hwj-valets #7) | Review | **Waiting** |
+| 3d | Read the warmer email sample (workspace `previews/sample-email-warmer.html`) and approve the tone | Once approved it applies to every future draft | **Waiting** |
 | 4 | Search Console properties + access for each client | Later phase | Not started |
 
 ---

@@ -1,5 +1,11 @@
 # Cloudflare Web Analytics - setup walkthrough
 
+> **Status: done 7 October 2026.** Danny created the four sites and supplied the
+> snippets. The tags and account ID are in `clients.yaml` (PR #104) and the
+> beacons are in PRs on the four site repos. The only step left is the API
+> token below (Step 3/5) plus the GitHub secret - kept here for reference and
+> for onboarding future clients.
+
 **Time:** ~10 minutes of clicking, then one command, then I do the rest.
 **Why we're here:** the monthly reports can't say "you had 244 visits and 7 enquiries" until the sites are being counted. This is the only thing standing between us and that.
 
@@ -50,14 +56,10 @@ This lets me do the rest in one command instead of you repeating setup four time
 1. Go to **https://dash.cloudflare.com/profile/api-tokens**
 2. **Create Token** → scroll to **Create Custom Token** → **Get started**
 3. Name it `dm-ops analytics`
-4. **Permissions** - add TWO rows:
+4. **Permissions** - one row is now enough (the sites exist, so only reading is needed):
    | Row | Value |
    |---|---|
-   | Account · Web Analytics · **Edit** | *(for creating sites)* |
-   | Account · Analytics · **Read** | *(for reading the data)* |
-5. **Account Resources**: Include → your account name
-6. **Continue to summary → Create Token**
-7. **Copy the token** (starts `cf_…` - it's only shown once)
+   | Account * Account Analytics * **Read** | *(reads the visitor data; read-only is correct)* |
 
 ## Step 4 - Find your Account ID (30 sec)
 
@@ -77,7 +79,7 @@ CLOUDFLARE_API_TOKEN: <the cf_ token>
 ```
 
 **What I'll do with them** (nothing else):
-1. Run `setup_cloudflare_analytics.py` - verifies the four sites exist, creates any missing, and writes the four site tags into `clients.yaml`.
+1. Verify the four sites/tags line up and run the first pull. (The script that creates sites stays in the repo for future clients - it needs the write permission, which is why the token below now only needs Read.)
 2. Add `CLOUDFLARE_API_TOKEN` as a **GitHub secret** in dm-ops (so the daily 9am pull starts working) - that needs one more click from you or I'll give you the exact steps.
 3. Open PRs adding the snippet to each client site.
 4. Test one end-to-end: confirm data appears in Cloudflare, then confirm my pull reads it.
