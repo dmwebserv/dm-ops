@@ -4,6 +4,27 @@ The dashboard is a single self-contained HTML page (`dashboard/index.html`), reb
 
 The catch: **dm-ops is private, so GitHub will not render the page for you.** Opening `dashboard/index.html` in the repo shows the source code, not the dashboard. That is GitHub's behaviour for any HTML file in a repository, and it is why this doc exists.
 
+## Refreshing on demand (recommended habit)
+
+**Actions -> Refresh dashboard -> Run workflow.** One tap, and about two minutes later the published page shows:
+
+| Refreshed by that button | Not refreshed (deliberately) |
+|---|---|
+| Site checks: uptime, SSL, links, forms - as of right now | The SEO scan and PageSpeed: weekly, slow, and PageSpeed quota is better spent on the schedule than on taps |
+| Cloudflare visitor figures (visits, page views, enquiries) | Competitor intelligence: monthly, and it reports *changes* between runs - tapping repeatedly would blur that signal |
+| Search Console clicks and impressions, when configured | |
+| Google rating and review count, when configured | |
+
+It also updates the rolling site-checks issue, so a manual refresh that finds a broken site surfaces it the same way the scheduled 8am run would.
+
+**Where to tap it:** the GitHub mobile app (Actions tab -> Refresh dashboard -> Run workflow) is the quickest route from a phone. On desktop, the same thing under the repo's **Actions** tab. Then pull-to-refresh the dashboard page itself.
+
+**Why the page cannot have its own refresh button:** the dashboard is a static file - no server, no database, nothing that could authenticate a request. A refresh button on the page would need a backend to hold credentials, which is a much bigger thing to own than a static page. One tap in GitHub achieves the same result.
+
+**A note on scheduled runs:** the weekly rebuild (Mondays, 7am) still happens on its own. This button is for the times you want today's numbers *now*.
+
+---
+
 Three ways to see it, cheapest first.
 
 ---
@@ -43,7 +64,7 @@ Cloudflare Pages (free) can host the dashboard at a stable address like `dm-ops-
 
 ### Step C - first run creates the project
 
-Trigger the workflow once (**Actions -> Business Dashboard -> Run workflow**). The deploy step creates the Pages project on first use and prints the URL it publishes to, something like `https://dm-ops-dashboard.pages.dev`.
+Trigger **Actions -> Refresh dashboard -> Run workflow** (or the weekly Business Dashboard run). The publish step creates the Pages project on first use and prints the URL, something like `https://dm-ops-dashboard.pages.dev` - look for it in the run log under the publish step.
 
 ### Step D - lock it behind Access (do not skip)
 
