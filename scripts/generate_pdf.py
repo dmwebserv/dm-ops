@@ -37,6 +37,7 @@ from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
+from reportlab.platypus import Image as RLImage
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import BaseDocTemplate, Frame, PageTemplate, Paragraph, Spacer, Table, TableStyle
@@ -52,6 +53,38 @@ RULE = colors.HexColor("#eeeeee")
 FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "fonts")
 FONT_REGULAR = os.path.join(FONT_DIR, "Inter-Regular.ttf")
 FONT_BOLD = os.path.join(FONT_DIR, "Inter-Bold.ttf")
+# Client logos by convention: assets/client-logos/<client_id>.png. A missing file
+# simply means the header renders without a logo - never a failure.
+LOGO_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "client-logos")
+
+
+def _logo_flowable(client_id, target_height=13 * mm, max_width=30 * mm):
+    """The client's logo scaled to a fixed height, width following the aspect
+    ratio (trimmed at source so it sits tight against the name).
+
+    Convention over configuration: drop a PNG named after the client id into
+    assets/client-logos/ and it appears. No file, no logo - and never an error,
+    because the report matters more than the decoration.
+    """
+    if not client_id:
+        return None
+    path = os.path.join(LOGO_DIR, f"{client_id}.png")
+    if not os.path.exists(path):
+        return None
+    try:
+        from PIL import Image as PILImage
+        with PILImage.open(path) as im:
+            w, h = im.size
+    except Exception:
+        return None
+    if not w or not h:
+        return None
+    height = target_height
+    width = height * (w / h)
+    if width > max_width:
+        width = max_width
+        height = width * (h / w)
+    return RLImage(path, width=width, height=height)
 
 
 def _register_fonts():
@@ -192,7 +225,7 @@ def _stat_table(cells):
 
 # ---------- public API ----------
 
-def build_report_pdf(client_name, period_label, report_text, summary, out_path):
+def build_report_pdf(client_name, period_label, report_text, summary, out_path, client_id=None):
     """Write the branded PDF. Raises only on genuinely unhandleable problems;
     callers should still wrap this (see module docstring)."""
     styles = _styles()
@@ -210,11 +243,26 @@ def build_report_pdf(client_name, period_label, report_text, summary, out_path):
         onPage=lambda c, d: _draw_page(c, d, client_name, period_label),
     )])
 
-    story = [
+    name_cell = [
         Paragraph(escape(client_name), styles["title"]),
         Paragraph(escape(period_label), ParagraphStyle("period", fontName=FONT, fontSize=10, leading=13, textColor=GREY)),
-        Spacer(1, 10),
     ]
+    logo = _logo_flowable(client_id)
+    if logo:
+        # Logo beside the name. Column widths fixed so a wide logo cannot push
+        # the name around the page; the image is already scaled to fit.
+        header = Table([[logo, name_cell]], colWidths=[32 * mm, doc.width - 32 * mm])
+        header.setStyle(TableStyle([
+            ("VALIGN", (0, 0), (0, 0), "TOP"),
+            ("VALIGN", (1, 0), (1, 0), "MIDDLE"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 0),
+            ("RIGHTPADDING", (0, 0), (0, 0), 6),
+            ("TOPPADDING", (0, 0), (-1, -1), 0),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+        ]))
+        story = [header, Spacer(1, 10)]
+    else:
+        story = name_cell + [Spacer(1, 10)]
     stats = _stat_table(_stat_cells(summary or {}))
     if stats:
         story += [stats, Spacer(1, 6)]
@@ -293,7 +341,7 @@ def main():
             print(f"{cid}: could not rebuild summary ({e}) - PDF will omit the stat strip")
             summary = {}
         out = args.out or f"reports/{cid}/{month}.pdf"
-        build_report_pdf(client["name"], period_label, text, summary, out)
+        build_report_pdf(client["name"], period_label, text, summary, out, client_id=cid)
         print(f"wrote {out}")
 
 
