@@ -16,6 +16,13 @@ business:
   # run, so you get alerted if the automation ITSELF stops - the one failure
   # nothing else can see.
   heartbeat_url: "https://hc-ping.com/12c0881f-1976-4af3-ac00-23c6cd4b825a"
+
+  # Cloudflare account ID for Web Analytics (Analytics is cookieless, so client
+  # sites need no cookie banner). Get it from the Cloudflare dashboard URL:
+  # dash.cloudflare.com/<this-part-is-the-account-id>/... - appended after any
+  # account name. The API token itself is a GitHub secret
+  # (CLOUDFLARE_API_TOKEN), never a file.
+  cloudflare_account_id: ""
   competitors:
     - name: "RIOT Studio"
       url: "https://riotcolchester.com/pricing"
@@ -31,6 +38,8 @@ clients:
     care_plan: true
     contact_name: "Louis"
     contact_email: "info@lwppaintingdecorating.co.uk"
+    analytics:
+      site_tag: ""  # Cloudflare Web Analytics site tag (data-cf-beacon ID)
     notes: ""
 
   - id: kcm
@@ -39,6 +48,8 @@ clients:
     care_plan: true
     contact_name: "Kieran"
     contact_email: "info@kcmcleaning.co.uk"
+    analytics:
+      site_tag: ""  # Cloudflare Web Analytics site tag (data-cf-beacon ID)
     notes: ""
 
   - id: hwj
@@ -47,6 +58,8 @@ clients:
     care_plan: true
     contact_name: "Harry"
     contact_email: "harry@hwjvalets.co.uk"
+    analytics:
+      site_tag: ""  # Cloudflare Web Analytics site tag (data-cf-beacon ID)
     notes: "Bringing HWJ properly into monitoring + reporting. care_plan set true so
       monthly drafts are generated - test_mode keeps them with Danny until confirmed. NOTE: analytics on
       this site is half-built (GA4 loader with a placeholder ID + a consent banner that
@@ -58,6 +71,8 @@ clients:
     care_plan: false
     contact_name: "Danny"
     contact_email: "danny@dmwebservices.co.uk"
+    analytics:
+      site_tag: ""  # Cloudflare Web Analytics site tag (data-cf-beacon ID)
     notes: "Our own site, monitored but never reported on - care_plan false keeps report
       generation off. A broken agency site is a broken shop window."
 
