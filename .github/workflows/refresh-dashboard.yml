@@ -104,17 +104,105 @@ jobs:
       # Publish to Cloudflare Pages, behind Cloudflare Access (must never be
       # public: the page holds MRR and client details). Skipped entirely until
       # the CLOUDFLARE_PAGES_API_TOKEN secret exists.
+      #
+      # Diagnostics: when wrangler fails the message is usually 'Authentication
+      # error [code: 10000]' which alone tells us nothing. The 'print token
+      # state' lines before the deploy are a deliberate aid - we print only
+      # that the token IS or IS NOT set, plus the account ID we are about to
+      # use, never the token value itself. Then the actual wrangler output
+      # (auth error vs scope error vs project-name error) is captured below
+      # and shown on failure, so the next tap gives an actionable message
+      # rather than a bare exit code.
+      - name: Diagnose Cloudflare Pages setup
+        if: env.CF_PAGES_TOKEN != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN }}
+        run: |
+          set +e
+          echo "--- token state ---"
+          if [ -n "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "CLOUDFLARE_API_TOKEN is set (length=${#CLOUDFLARE_API_TOKEN} chars, prefix=${CLOUDFLARE_API_TOKEN:0:4})"
+          else
+            echo "CLOUDFLARE_API_TOKEN is EMPTY (the secret exists but is blank?)"
+          fi
+          export CLOUDFLARE_ACCOUNT_ID=$(python3 -c "import yaml;print(yaml.safe_load(open('clients.yaml'))['business']['cloudflare_account_id'])")
+          echo "CLOUDFLARE_ACCOUNT_ID=$CLOUDFLARE_ACCOUNT_ID"
+          echo "--- token verify ---"
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+               https://api.cloudflare.com/client/v4/user/tokens/verify | tee /tmp/verify.json
+          echo
+          echo "--- account access ---"
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+               "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects" | head -c 600
+          echo
+          echo "(if both calls above 4xx, the issue is the token, not wrangler)"
+
       - name: Publish to Cloudflare Pages (optional)
         if: env.CF_PAGES_TOKEN != ''
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN }}
         run: |
+          set +e
           export CLOUDFLARE_ACCOUNT_ID=$(python3 -c "import yaml;print(yaml.safe_load(open('clients.yaml'))['business']['cloudflare_account_id'])")
+          # Creates the project on first run, harmlessly no-ops after that.
           npx --yes wrangler pages project create dm-ops-dashboard --production-branch=main || true
           npx --yes wrangler pages deploy dashboard --project-name=dm-ops-dashboard --branch=main --commit-dirty=true
+          rc=$?
+          if [ $rc -ne 0 ]; then
+            echo "::error::wrangler pages deploy exited $rc"
+            echo "The most common causes of exit 1 from wrangler pages deploy, in order:"
+            echo "  (1) 'Authentication error [code: 10000]'   -> the token is wrong, or the Account Resources filter is the wrong account"
+            echo "  (2) 'Authentication error [code: 9101]'    -> the token is missing CLOUDFLARE_PAGES_API_TOKEN's 'Cloudflare Pages: Edit' scope"
+            echo "  (3) 'A project with this name already exists under your account, but from a different owner' -> the project name was claimed by another Cloudflare account; pick a different name"
+            echo "  (4) 'Authentication error [code: 10001]'    -> the API token was rolled, regenerate it and update the secret"
+            exit $rc
+          fi
 
       # Committed last: the page is a view of the data, and the data is what
       # everything else reads. Mirrors dashboard.yml's ordering.
+      - name: Upload failure diagnostic (only on failure)
+        if: failure() && env.CF_PAGES_TOKEN != ''
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN }}
+        run: |
+          set +e
+          mkdir -p /tmp/cfdiag
+          # Re-run the verifications and wrangler deploy with output captured,
+          # so the artifact contains a complete picture of what failed.
+          export CLOUDFLARE_ACCOUNT_ID=$(python3 -c "import yaml;print(yaml.safe_load(open('clients.yaml'))['business']['cloudflare_account_id'])")
+          {
+            echo "=== token state ==="
+            if [ -n "$CLOUDFLARE_API_TOKEN" ]; then
+              echo "set (length=${#CLOUDFLARE_API_TOKEN} chars, prefix=${CLOUDFLARE_API_TOKEN:0:4})"
+            else
+              echo "EMPTY"
+            fi
+            echo "account_id=$CLOUDFLARE_ACCOUNT_ID"
+            echo
+            echo "=== /user/tokens/verify ==="
+            curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+                 https://api.cloudflare.com/client/v4/user/tokens/verify
+            echo; echo
+            echo "=== /accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects ==="
+            curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+                 "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects"
+            echo; echo
+            echo "=== wrangler pages project create ==="
+            npx --yes wrangler pages project create dm-ops-dashboard --production-branch=main 2>&1 || true
+            echo
+            echo "=== wrangler pages deploy (full output) ==="
+            npx --yes wrangler pages deploy dashboard --project-name=dm-ops-dashboard --branch=main --commit-dirty=true 2>&1 || true
+          } > /tmp/cfdiag/diagnostic.log 2>&1
+          echo "wrote $(wc -c < /tmp/cfdiag/diagnostic.log) bytes to diagnostic.log"
+
+      - uses: actions/upload-artifact@v4
+        if: failure() && env.CF_PAGES_TOKEN != ''
+        with:
+          name: cloudflare-publish-diagnostic
+          path: /tmp/cfdiag/diagnostic.log
+          retention-days: 7
+          if-no-files-found: warn
+
       - name: Commit dashboard
         run: |
           git config user.name "github-actions"
