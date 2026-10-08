@@ -10,12 +10,12 @@
       "name": "LWP Painting & Decorating",
       "url": "https://lwppaintingdecorating.co.uk",
       "status": "needs_review",
-      "ssl_days_left": 39,
-      "response_ms": 301,
+      "ssl_days_left": 38,
+      "response_ms": 236,
       "errors": [
         "Enquiry form endpoint responded 403 - submissions may not be delivered."
       ],
-      "checked_at": "2026-10-07T23:55:04.846158+00:00"
+      "checked_at": "2026-10-08T11:20:55.841864+00:00"
     },
     {
       "id": "kcm",
@@ -23,11 +23,11 @@
       "url": "https://kcmcleaning.co.uk",
       "status": "needs_review",
       "ssl_days_left": 43,
-      "response_ms": 196,
+      "response_ms": 229,
       "errors": [
         "Enquiry form endpoint responded 403 - submissions may not be delivered."
       ],
-      "checked_at": "2026-10-07T23:55:07.863186+00:00"
+      "checked_at": "2026-10-08T11:20:59.920582+00:00"
     },
     {
       "id": "hwj",
@@ -35,34 +35,30 @@
       "url": "https://hwjvalets.co.uk",
       "status": "needs_review",
       "ssl_days_left": 67,
-      "response_ms": 164,
+      "response_ms": 184,
       "errors": [
         "Enquiry form endpoint responded 403 - submissions may not be delivered."
       ],
-      "checked_at": "2026-10-07T23:55:10.579702+00:00"
+      "checked_at": "2026-10-08T11:21:02.707159+00:00"
     },
     {
       "id": "dmws",
       "name": "DM Web Services",
       "url": "https://dmwebservices.co.uk",
       "status": "needs_review",
-      "ssl_days_left": 38,
-      "response_ms": 399,
+      "ssl_days_left": 37,
+      "response_ms": 200,
       "errors": [
         "Enquiry form endpoint responded 403 - submissions may not be delivered."
       ],
-      "checked_at": "2026-10-07T23:55:13.930368+00:00"
+      "checked_at": "2026-10-08T11:21:05.954142+00:00"
     }
   ],
   "history": {
     "days": 31,
-    "checks": 64,
+    "checks": 66,
     "uptime_pct": 100.0,
     "daily": [
-      {
-        "date": "2026-09-08",
-        "pct": 100.0
-      },
       {
         "date": "2026-09-09",
         "pct": 100.0
@@ -177,6 +173,10 @@
       },
       {
         "date": "2026-10-07",
+        "pct": 100.0
+      },
+      {
+        "date": "2026-10-08",
         "pct": 100.0
       }
     ]
@@ -296,7 +296,7 @@
       }
     ],
     "totals": null,
-    "fetched_at": "2026-10-07T23:55:17.297219+00:00"
+    "fetched_at": "2026-10-08T11:21:09.236296+00:00"
   },
   "reviews": {},
   "runs": {
@@ -332,8 +332,8 @@
     },
     "refresh-dashboard.yml": {
       "state": "in_progress",
-      "when": "2026-10-07T23:55:00Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/37704921384"
+      "when": "2026-10-08T11:20:49Z",
+      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/37769419815"
     },
     "reviews.yml": {
       "state": "never_run",
