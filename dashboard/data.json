@@ -10,83 +10,55 @@
       "name": "LWP Painting & Decorating",
       "url": "https://lwppaintingdecorating.co.uk",
       "status": "needs_review",
-      "ssl_days_left": 35,
-      "response_ms": 229,
+      "ssl_days_left": 88,
+      "response_ms": 190,
       "errors": [
         "Enquiry form endpoint responded 403 - submissions may not be delivered."
       ],
-      "checked_at": "2026-10-11T21:42:02.125827+00:00"
+      "checked_at": "2026-10-18T20:22:38.239952+00:00"
     },
     {
       "id": "kcm",
       "name": "KCM Cleaning",
       "url": "https://kcmcleaning.co.uk",
       "status": "needs_review",
-      "ssl_days_left": 39,
-      "response_ms": 228,
+      "ssl_days_left": 32,
+      "response_ms": 168,
       "errors": [
         "Enquiry form endpoint responded 403 - submissions may not be delivered."
       ],
-      "checked_at": "2026-10-11T21:42:06.007503+00:00"
+      "checked_at": "2026-10-18T20:22:41.450761+00:00"
     },
     {
       "id": "hwj",
       "name": "HWJ Valets",
       "url": "https://hwjvalets.co.uk",
       "status": "needs_review",
-      "ssl_days_left": 63,
-      "response_ms": 244,
+      "ssl_days_left": 56,
+      "response_ms": 172,
       "errors": [
         "Enquiry form endpoint responded 403 - submissions may not be delivered."
       ],
-      "checked_at": "2026-10-11T21:42:08.967097+00:00"
+      "checked_at": "2026-10-18T20:22:44.796760+00:00"
     },
     {
       "id": "dmws",
       "name": "DM Web Services",
       "url": "https://dmwebservices.co.uk",
       "status": "needs_review",
-      "ssl_days_left": 34,
-      "response_ms": 211,
+      "ssl_days_left": 88,
+      "response_ms": 150,
       "errors": [
         "Enquiry form endpoint responded 403 - submissions may not be delivered."
       ],
-      "checked_at": "2026-10-11T21:42:12.952383+00:00"
+      "checked_at": "2026-10-18T20:22:48.575201+00:00"
     }
   ],
   "history": {
-    "days": 35,
-    "checks": 90,
+    "days": 42,
+    "checks": 132,
     "uptime_pct": 100.0,
     "daily": [
-      {
-        "date": "2026-09-13",
-        "pct": 100.0
-      },
-      {
-        "date": "2026-09-14",
-        "pct": 100.0
-      },
-      {
-        "date": "2026-09-15",
-        "pct": 100.0
-      },
-      {
-        "date": "2026-09-16",
-        "pct": 100.0
-      },
-      {
-        "date": "2026-09-17",
-        "pct": 100.0
-      },
-      {
-        "date": "2026-09-18",
-        "pct": 100.0
-      },
-      {
-        "date": "2026-09-19",
-        "pct": 100.0
-      },
       {
         "date": "2026-09-20",
         "pct": 100.0
@@ -174,6 +146,34 @@
       {
         "date": "2026-10-11",
         "pct": 100.0
+      },
+      {
+        "date": "2026-10-12",
+        "pct": 100.0
+      },
+      {
+        "date": "2026-10-13",
+        "pct": 100.0
+      },
+      {
+        "date": "2026-10-14",
+        "pct": 100.0
+      },
+      {
+        "date": "2026-10-15",
+        "pct": 100.0
+      },
+      {
+        "date": "2026-10-16",
+        "pct": 100.0
+      },
+      {
+        "date": "2026-10-17",
+        "pct": 100.0
+      },
+      {
+        "date": "2026-10-18",
+        "pct": 100.0
       }
     ]
   },
@@ -187,12 +187,23 @@
           "severity": "medium",
           "area": "meta_description",
           "detail": "Meta description is 206 characters (ideal range: 50-160)."
+        },
+        {
+          "severity": "medium",
+          "area": "performance",
+          "detail": "Main content takes 3.3s to appear on mobile (Google's 'good' threshold is 2.5s)."
         }
       ],
       "low": [],
-      "total": 1,
-      "performance": null,
-      "checked_at": "2026-10-05T16:56:12.425816+00:00"
+      "total": 2,
+      "performance": {
+        "score": 86,
+        "lcp_ms": 3328.9865194048098,
+        "cls": 0,
+        "tbt_ms": 0,
+        "bytes": 702044
+      },
+      "checked_at": "2026-10-12T17:32:28.892058+00:00"
     },
     {
       "id": "kcm",
@@ -203,12 +214,89 @@
           "severity": "medium",
           "area": "meta_description",
           "detail": "Meta description is 212 characters (ideal range: 50-160)."
+        },
+        {
+          "severity": "medium",
+          "area": "performance",
+          "detail": "Main content takes 2.6s to appear on mobile (Google's 'good' threshold is 2.5s)."
         }
       ],
       "low": [],
-      "total": 1,
-      "performance": null,
-      "checked_at": "2026-10-05T16:56:13.433354+00:00"
+      "total": 2,
+      "performance": {
+        "score": 94,
+        "lcp_ms": 2555.813275,
+        "cls": 0.001219805736587805,
+        "tbt_ms": 0,
+        "bytes": 70185
+      },
+      "checked_at": "2026-10-12T17:32:40.478003+00:00"
+    },
+    {
+      "id": "hwj",
+      "name": "HWJ Valets",
+      "high": [
+        {
+          "severity": "high",
+          "area": "performance",
+          "detail": "Main content takes 5.0s to appear on mobile (Google's 'good' threshold is 2.5s)."
+        }
+      ],
+      "medium": [
+        {
+          "severity": "medium",
+          "area": "title",
+          "detail": "Title tag length is 83 characters (ideal range: 10-65)."
+        },
+        {
+          "severity": "medium",
+          "area": "meta_description",
+          "detail": "Meta description is 243 characters (ideal range: 50-160)."
+        },
+        {
+          "severity": "medium",
+          "area": "performance",
+          "detail": "Mobile performance score is 75/100 - there is room to make pages load faster on phones."
+        }
+      ],
+      "low": [],
+      "total": 4,
+      "performance": {
+        "score": 75,
+        "lcp_ms": 4990.409194331311,
+        "cls": 0,
+        "tbt_ms": 0,
+        "bytes": 662835
+      },
+      "checked_at": "2026-10-12T17:32:52.012562+00:00"
+    },
+    {
+      "id": "dmws",
+      "name": "DM Web Services",
+      "high": [],
+      "medium": [
+        {
+          "severity": "medium",
+          "area": "meta_description",
+          "detail": "Meta description is 167 characters (ideal range: 50-160)."
+        }
+      ],
+      "low": [
+        {
+          "severity": "low",
+          "area": "social_sharing",
+          "detail": "Missing Open Graph tags: og:image - affects how links look when shared on social media."
+        }
+      ],
+      "total": 2,
+      "performance": {
+        "score": 99,
+        "lcp_ms": 1811.71709,
+        "cls": 0,
+        "tbt_ms": 0,
+        "bytes": 33594
+      },
+      "checked_at": "2026-10-12T17:33:08.245799+00:00"
     }
   ],
   "competitors": {
@@ -292,14 +380,14 @@
       }
     ],
     "totals": null,
-    "fetched_at": "2026-10-11T15:10:34.644227+00:00"
+    "fetched_at": "2026-10-18T12:51:13.078272+00:00"
   },
   "reviews": {},
   "runs": {
     "analytics.yml": {
       "state": "success",
-      "when": "2026-10-11T15:10:50Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/38150162823"
+      "when": "2026-10-18T12:51:26Z",
+      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/39129015634"
     },
     "claude.yml": {
       "state": "success",
@@ -313,8 +401,8 @@
     },
     "dashboard.yml": {
       "state": "in_progress",
-      "when": "2026-10-12T16:33:46Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/38278251038"
+      "when": "2026-10-19T14:25:44Z",
+      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/39268838891"
     },
     "growth-report.yml": {
       "state": "success",
@@ -333,23 +421,23 @@
     },
     "reviews.yml": {
       "state": "success",
-      "when": "2026-10-12T16:08:19Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/38275266381"
+      "when": "2026-10-19T13:57:55Z",
+      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/39264658251"
     },
     "search-console.yml": {
       "state": "success",
-      "when": "2026-10-12T15:52:08Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/38273320033"
+      "when": "2026-10-19T13:46:59Z",
+      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/39263050899"
     },
     "seo-checks.yml": {
       "state": "success",
-      "when": "2026-10-05T16:56:19Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/37344609753"
+      "when": "2026-10-12T17:33:22Z",
+      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/38284875564"
     },
     "site-checks.yml": {
       "state": "success",
-      "when": "2026-10-11T21:42:21Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/38177433856"
+      "when": "2026-10-18T20:22:57Z",
+      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/39163014937"
     },
     "social-drafts.yml": {
       "state": "success",
@@ -376,6 +464,12 @@
       "label": "19 items waiting for you to read",
       "detail": "Reports held back rather than sent automatically",
       "view": "queue"
+    },
+    {
+      "weight": 3,
+      "label": "1 high-priority site issue found",
+      "detail": "Worth fixing - these affect search visibility",
+      "view": "growth"
     }
   ],
   "queue": [
