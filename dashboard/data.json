@@ -10,67 +10,55 @@
       "name": "LWP Painting & Decorating",
       "url": "https://lwppaintingdecorating.co.uk",
       "status": "needs_review",
-      "ssl_days_left": 88,
-      "response_ms": 190,
+      "ssl_days_left": 85,
+      "response_ms": 234,
       "errors": [
         "Enquiry form endpoint responded 403 - submissions may not be delivered."
       ],
-      "checked_at": "2026-10-18T20:22:38.239952+00:00"
+      "checked_at": "2026-10-21T21:27:14.402904+00:00"
     },
     {
       "id": "kcm",
       "name": "KCM Cleaning",
       "url": "https://kcmcleaning.co.uk",
       "status": "needs_review",
-      "ssl_days_left": 32,
-      "response_ms": 168,
+      "ssl_days_left": 89,
+      "response_ms": 232,
       "errors": [
         "Enquiry form endpoint responded 403 - submissions may not be delivered."
       ],
-      "checked_at": "2026-10-18T20:22:41.450761+00:00"
+      "checked_at": "2026-10-21T21:27:16.815390+00:00"
     },
     {
       "id": "hwj",
       "name": "HWJ Valets",
       "url": "https://hwjvalets.co.uk",
       "status": "needs_review",
-      "ssl_days_left": 56,
-      "response_ms": 172,
+      "ssl_days_left": 53,
+      "response_ms": 151,
       "errors": [
         "Enquiry form endpoint responded 403 - submissions may not be delivered."
       ],
-      "checked_at": "2026-10-18T20:22:44.796760+00:00"
+      "checked_at": "2026-10-21T21:27:18.546953+00:00"
     },
     {
       "id": "dmws",
       "name": "DM Web Services",
       "url": "https://dmwebservices.co.uk",
       "status": "needs_review",
-      "ssl_days_left": 88,
-      "response_ms": 150,
+      "ssl_days_left": 85,
+      "response_ms": 83,
       "errors": [
         "Enquiry form endpoint responded 403 - submissions may not be delivered."
       ],
-      "checked_at": "2026-10-18T20:22:48.575201+00:00"
+      "checked_at": "2026-10-21T21:27:20.900496+00:00"
     }
   ],
   "history": {
-    "days": 42,
-    "checks": 132,
+    "days": 45,
+    "checks": 150,
     "uptime_pct": 100.0,
     "daily": [
-      {
-        "date": "2026-09-20",
-        "pct": 100.0
-      },
-      {
-        "date": "2026-09-21",
-        "pct": 100.0
-      },
-      {
-        "date": "2026-09-22",
-        "pct": 100.0
-      },
       {
         "date": "2026-09-23",
         "pct": 100.0
@@ -174,6 +162,18 @@
       {
         "date": "2026-10-18",
         "pct": 100.0
+      },
+      {
+        "date": "2026-10-19",
+        "pct": 100.0
+      },
+      {
+        "date": "2026-10-20",
+        "pct": 100.0
+      },
+      {
+        "date": "2026-10-21",
+        "pct": 100.0
       }
     ]
   },
@@ -191,19 +191,19 @@
         {
           "severity": "medium",
           "area": "performance",
-          "detail": "Main content takes 3.3s to appear on mobile (Google's 'good' threshold is 2.5s)."
+          "detail": "Main content takes 3.4s to appear on mobile (Google's 'good' threshold is 2.5s)."
         }
       ],
       "low": [],
       "total": 2,
       "performance": {
-        "score": 86,
-        "lcp_ms": 3328.9865194048098,
+        "score": 87,
+        "lcp_ms": 3404.44309111178,
         "cls": 0,
         "tbt_ms": 0,
-        "bytes": 702044
+        "bytes": 702081
       },
-      "checked_at": "2026-10-12T17:32:28.892058+00:00"
+      "checked_at": "2026-10-19T15:22:07.165521+00:00"
     },
     {
       "id": "kcm",
@@ -214,23 +214,18 @@
           "severity": "medium",
           "area": "meta_description",
           "detail": "Meta description is 212 characters (ideal range: 50-160)."
-        },
-        {
-          "severity": "medium",
-          "area": "performance",
-          "detail": "Main content takes 2.6s to appear on mobile (Google's 'good' threshold is 2.5s)."
         }
       ],
       "low": [],
-      "total": 2,
+      "total": 1,
       "performance": {
-        "score": 94,
-        "lcp_ms": 2555.813275,
+        "score": 95,
+        "lcp_ms": 2402.6170675,
         "cls": 0.001219805736587805,
         "tbt_ms": 0,
-        "bytes": 70185
+        "bytes": 70228
       },
-      "checked_at": "2026-10-12T17:32:40.478003+00:00"
+      "checked_at": "2026-10-19T15:22:19.700287+00:00"
     },
     {
       "id": "hwj",
@@ -239,7 +234,7 @@
         {
           "severity": "high",
           "area": "performance",
-          "detail": "Main content takes 5.0s to appear on mobile (Google's 'good' threshold is 2.5s)."
+          "detail": "Main content takes 5.1s to appear on mobile (Google's 'good' threshold is 2.5s)."
         }
       ],
       "medium": [
@@ -256,19 +251,19 @@
         {
           "severity": "medium",
           "area": "performance",
-          "detail": "Mobile performance score is 75/100 - there is room to make pages load faster on phones."
+          "detail": "Mobile performance score is 76/100 - there is room to make pages load faster on phones."
         }
       ],
       "low": [],
       "total": 4,
       "performance": {
-        "score": 75,
-        "lcp_ms": 4990.409194331311,
-        "cls": 0,
+        "score": 76,
+        "lcp_ms": 5141.766579249891,
+        "cls": 0.003909398465556176,
         "tbt_ms": 0,
-        "bytes": 662835
+        "bytes": 662895
       },
-      "checked_at": "2026-10-12T17:32:52.012562+00:00"
+      "checked_at": "2026-10-19T15:22:28.249574+00:00"
     },
     {
       "id": "dmws",
@@ -281,22 +276,16 @@
           "detail": "Meta description is 167 characters (ideal range: 50-160)."
         }
       ],
-      "low": [
-        {
-          "severity": "low",
-          "area": "social_sharing",
-          "detail": "Missing Open Graph tags: og:image - affects how links look when shared on social media."
-        }
-      ],
-      "total": 2,
+      "low": [],
+      "total": 1,
       "performance": {
-        "score": 99,
-        "lcp_ms": 1811.71709,
+        "score": 100,
+        "lcp_ms": 1522.3321,
         "cls": 0,
         "tbt_ms": 0,
-        "bytes": 33594
+        "bytes": 28751
       },
-      "checked_at": "2026-10-12T17:33:08.245799+00:00"
+      "checked_at": "2026-10-19T15:22:40.093574+00:00"
     }
   ],
   "competitors": {
@@ -380,14 +369,14 @@
       }
     ],
     "totals": null,
-    "fetched_at": "2026-10-18T12:51:13.078272+00:00"
+    "fetched_at": "2026-10-21T14:12:18.040406+00:00"
   },
   "reviews": {},
   "runs": {
     "analytics.yml": {
       "state": "success",
-      "when": "2026-10-18T12:51:26Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/39129015634"
+      "when": "2026-10-21T14:12:38Z",
+      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/39614770494"
     },
     "claude.yml": {
       "state": "success",
@@ -401,8 +390,8 @@
     },
     "dashboard.yml": {
       "state": "in_progress",
-      "when": "2026-10-19T14:25:44Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/39268838891"
+      "when": "2026-10-22T06:38:39Z",
+      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/39735217640"
     },
     "growth-report.yml": {
       "state": "success",
@@ -431,13 +420,13 @@
     },
     "seo-checks.yml": {
       "state": "success",
-      "when": "2026-10-12T17:33:22Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/38284875564"
+      "when": "2026-10-19T15:22:54Z",
+      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/39277247568"
     },
     "site-checks.yml": {
       "state": "success",
-      "when": "2026-10-18T20:22:57Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/39163014937"
+      "when": "2026-10-21T21:27:27Z",
+      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/39678890453"
     },
     "social-drafts.yml": {
       "state": "success",
