@@ -1,0 +1,114 @@
+[
+  {
+    "id": "lwp",
+    "name": "LWP Painting & Decorating",
+    "url": "https://lwppaintingdecorating.co.uk",
+    "checked_at": "2026-10-31T21:15:00.629993+00:00",
+    "status": "needs_review",
+    "http_status": 200,
+    "response_time_ms": 368,
+    "ssl_days_left": 75,
+    "domain_days_left": 227,
+    "broken_links": [],
+    "broken_links_deep": [],
+    "pages_checked": 2,
+    "form_check": {
+      "found": true,
+      "count": 1,
+      "action": "https://formsubmit.co/506ff638d25570b39053f81fa15f82ff",
+      "action_reachable": false,
+      "success_page_ok": true,
+      "spam_protection": true,
+      "issues": [
+        "Enquiry form endpoint responded 403 - submissions may not be delivered."
+      ]
+    },
+    "errors": [
+      "Enquiry form endpoint responded 403 - submissions may not be delivered."
+    ]
+  },
+  {
+    "id": "kcm",
+    "name": "KCM Cleaning",
+    "url": "https://kcmcleaning.co.uk",
+    "checked_at": "2026-10-31T21:15:04.180462+00:00",
+    "status": "needs_review",
+    "http_status": 200,
+    "response_time_ms": 262,
+    "ssl_days_left": 79,
+    "domain_days_left": 229,
+    "broken_links": [],
+    "broken_links_deep": [],
+    "pages_checked": 2,
+    "form_check": {
+      "found": true,
+      "count": 1,
+      "action": "https://formsubmit.co/info@kcmcleaning.co.uk",
+      "action_reachable": false,
+      "success_page_ok": true,
+      "spam_protection": true,
+      "issues": [
+        "Enquiry form endpoint responded 403 - submissions may not be delivered."
+      ]
+    },
+    "errors": [
+      "Enquiry form endpoint responded 403 - submissions may not be delivered."
+    ]
+  },
+  {
+    "id": "hwj",
+    "name": "HWJ Valets",
+    "url": "https://hwjvalets.co.uk",
+    "checked_at": "2026-10-31T21:15:07.126247+00:00",
+    "status": "needs_review",
+    "http_status": 200,
+    "response_time_ms": 348,
+    "ssl_days_left": 43,
+    "domain_days_left": 318,
+    "broken_links": [],
+    "broken_links_deep": [],
+    "pages_checked": 2,
+    "form_check": {
+      "found": true,
+      "count": 1,
+      "action": "https://formsubmit.co/harry@hwjvalets.co.uk",
+      "action_reachable": false,
+      "success_page_ok": true,
+      "spam_protection": true,
+      "issues": [
+        "Enquiry form endpoint responded 403 - submissions may not be delivered."
+      ]
+    },
+    "errors": [
+      "Enquiry form endpoint responded 403 - submissions may not be delivered."
+    ]
+  },
+  {
+    "id": "dmws",
+    "name": "DM Web Services",
+    "url": "https://dmwebservices.co.uk",
+    "checked_at": "2026-10-31T21:15:11.690020+00:00",
+    "status": "needs_review",
+    "http_status": 200,
+    "response_time_ms": 276,
+    "ssl_days_left": 75,
+    "domain_days_left": 229,
+    "broken_links": [],
+    "broken_links_deep": [],
+    "pages_checked": 4,
+    "form_check": {
+      "found": true,
+      "count": 1,
+      "action": "https://formsubmit.co/info@dmwebservices.co.uk",
+      "action_reachable": false,
+      "success_page_ok": true,
+      "spam_protection": true,
+      "issues": [
+        "Enquiry form endpoint responded 403 - submissions may not be delivered."
+      ]
+    },
+    "errors": [
+      "Enquiry form endpoint responded 403 - submissions may not be delivered."
+    ]
+  }
+]
