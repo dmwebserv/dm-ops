@@ -1,17 +1,17 @@
 {
-  "checked_at": "2026-10-01T12:54:01.117388+00:00",
-  "date": "2026-10-01",
+  "checked_at": "2026-11-01T13:01:26.966486+00:00",
+  "date": "2026-11-01",
   "competitors": [
     {
       "name": "RIOT Studio",
       "url": "https://riotcolchester.com/pricing",
       "status": "changed",
-      "compared_to": "2026-09-01",
-      "lines_captured": 64,
+      "compared_to": "2026-10-01",
+      "lines_captured": 65,
       "added_count": 1,
       "removed_count": 0,
       "added": [
-        "Local SEO (monthly) From \u00a3150/mo"
+        "Certified & trusted partners"
       ],
       "removed": [],
       "truncated": false
@@ -26,7 +26,7 @@
       "name": "Patrick Stephen Ltd",
       "url": "https://www.patrickstephen.co.uk/design-print-clacton-on-sea",
       "status": "unchanged",
-      "compared_to": "2026-09-01",
+      "compared_to": "2026-10-01",
       "lines_captured": 56,
       "added_count": 0,
       "removed_count": 0,
