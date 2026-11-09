@@ -3,7 +3,7 @@
     "id": "lwp",
     "name": "LWP Painting & Decorating",
     "url": "https://lwppaintingdecorating.co.uk",
-    "checked_at": "2026-11-02T17:59:33.807446+00:00",
+    "checked_at": "2026-11-09T18:30:15.297769+00:00",
     "findings": [
       {
         "severity": "medium",
@@ -17,18 +17,18 @@
       }
     ],
     "performance": {
-      "score": 89,
-      "lcp_ms": 3348.2837901080356,
+      "score": 90,
+      "lcp_ms": 3327.7752489385302,
       "cls": 0,
-      "tbt_ms": 0,
-      "bytes": 702091
+      "tbt_ms": 5,
+      "bytes": 702085
     }
   },
   {
     "id": "kcm",
     "name": "KCM Cleaning",
     "url": "https://kcmcleaning.co.uk",
-    "checked_at": "2026-11-02T17:59:44.930836+00:00",
+    "checked_at": "2026-11-09T18:30:27.329619+00:00",
     "findings": [
       {
         "severity": "medium",
@@ -38,17 +38,17 @@
     ],
     "performance": {
       "score": 99,
-      "lcp_ms": 1502.1579725000001,
+      "lcp_ms": 1503,
       "cls": 0.001219805736587805,
       "tbt_ms": 0,
-      "bytes": 70254
+      "bytes": 70228
     }
   },
   {
     "id": "hwj",
     "name": "HWJ Valets",
     "url": "https://hwjvalets.co.uk",
-    "checked_at": "2026-11-02T17:59:55.732983+00:00",
+    "checked_at": "2026-11-09T18:30:39.103153+00:00",
     "findings": [
       {
         "severity": "medium",
@@ -61,24 +61,29 @@
         "detail": "Meta description is 243 characters (ideal range: 50-160)."
       },
       {
+        "severity": "medium",
+        "area": "performance",
+        "detail": "Mobile performance score is 75/100 - there is room to make pages load faster on phones."
+      },
+      {
         "severity": "high",
         "area": "performance",
-        "detail": "Main content takes 5.0s to appear on mobile (Google's 'good' threshold is 2.5s)."
+        "detail": "Main content takes 5.7s to appear on mobile (Google's 'good' threshold is 2.5s)."
       }
     ],
     "performance": {
-      "score": 81,
-      "lcp_ms": 4993.05348828334,
-      "cls": 0.003909398465556176,
-      "tbt_ms": 0,
-      "bytes": 662928
+      "score": 75,
+      "lcp_ms": 5722.300260461448,
+      "cls": 0.0701609684978419,
+      "tbt_ms": 172,
+      "bytes": 711118
     }
   },
   {
     "id": "dmws",
     "name": "DM Web Services",
     "url": "https://dmwebservices.co.uk",
-    "checked_at": "2026-11-02T18:00:10.195972+00:00",
+    "checked_at": "2026-11-09T18:30:55.118835+00:00",
     "findings": [
       {
         "severity": "medium",
@@ -88,10 +93,10 @@
     ],
     "performance": {
       "score": 100,
-      "lcp_ms": 812.7834174999998,
+      "lcp_ms": 791,
       "cls": 0,
       "tbt_ms": 0,
-      "bytes": 28758
+      "bytes": 28753
     }
   }
 ]
