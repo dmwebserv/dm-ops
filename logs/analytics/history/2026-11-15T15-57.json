@@ -1,0 +1,58 @@
+[
+  {
+    "id": "lwp",
+    "fetched_at": "2026-11-15T15:56:59.622195+00:00",
+    "period_start": "2026-10-16",
+    "period_end": "2026-11-15",
+    "pageviews": 0,
+    "visits": null,
+    "enquiries": 0,
+    "top_pages": [],
+    "top_sources": [],
+    "devices": {},
+    "coverage_days": 0,
+    "notes": []
+  },
+  {
+    "id": "kcm",
+    "fetched_at": "2026-11-15T15:57:07.884854+00:00",
+    "period_start": "2026-10-16",
+    "period_end": "2026-11-15",
+    "pageviews": 0,
+    "visits": null,
+    "enquiries": 0,
+    "top_pages": [],
+    "top_sources": [],
+    "devices": {},
+    "coverage_days": 0,
+    "notes": []
+  },
+  {
+    "id": "hwj",
+    "fetched_at": "2026-11-15T15:57:09.323075+00:00",
+    "period_start": "2026-10-16",
+    "period_end": "2026-11-15",
+    "pageviews": 0,
+    "visits": null,
+    "enquiries": 0,
+    "top_pages": [],
+    "top_sources": [],
+    "devices": {},
+    "coverage_days": 0,
+    "notes": []
+  },
+  {
+    "id": "dmws",
+    "fetched_at": "2026-11-15T15:57:10.322394+00:00",
+    "period_start": "2026-10-16",
+    "period_end": "2026-11-15",
+    "pageviews": 0,
+    "visits": null,
+    "enquiries": 0,
+    "top_pages": [],
+    "top_sources": [],
+    "devices": {},
+    "coverage_days": 0,
+    "notes": []
+  }
+]
