@@ -1,0 +1,102 @@
+[
+  {
+    "id": "lwp",
+    "name": "LWP Painting & Decorating",
+    "url": "https://lwppaintingdecorating.co.uk",
+    "checked_at": "2026-11-16T18:07:00.641597+00:00",
+    "findings": [
+      {
+        "severity": "medium",
+        "area": "meta_description",
+        "detail": "Meta description is 206 characters (ideal range: 50-160)."
+      },
+      {
+        "severity": "medium",
+        "area": "performance",
+        "detail": "Main content takes 3.3s to appear on mobile (Google's 'good' threshold is 2.5s)."
+      }
+    ],
+    "performance": {
+      "score": 90,
+      "lcp_ms": 3331.551039352727,
+      "cls": 0,
+      "tbt_ms": 0,
+      "bytes": 702128
+    }
+  },
+  {
+    "id": "kcm",
+    "name": "KCM Cleaning",
+    "url": "https://kcmcleaning.co.uk",
+    "checked_at": "2026-11-16T18:07:12.072646+00:00",
+    "findings": [
+      {
+        "severity": "medium",
+        "area": "meta_description",
+        "detail": "Meta description is 212 characters (ideal range: 50-160)."
+      }
+    ],
+    "performance": {
+      "score": 99,
+      "lcp_ms": 1532.164295,
+      "cls": 0.001219805736587805,
+      "tbt_ms": 0,
+      "bytes": 70247
+    }
+  },
+  {
+    "id": "hwj",
+    "name": "HWJ Valets",
+    "url": "https://hwjvalets.co.uk",
+    "checked_at": "2026-11-16T18:07:24.012389+00:00",
+    "findings": [
+      {
+        "severity": "medium",
+        "area": "title",
+        "detail": "Title tag length is 83 characters (ideal range: 10-65)."
+      },
+      {
+        "severity": "medium",
+        "area": "meta_description",
+        "detail": "Meta description is 243 characters (ideal range: 50-160)."
+      },
+      {
+        "severity": "medium",
+        "area": "performance",
+        "detail": "Mobile performance score is 76/100 - there is room to make pages load faster on phones."
+      },
+      {
+        "severity": "high",
+        "area": "performance",
+        "detail": "Main content takes 5.7s to appear on mobile (Google's 'good' threshold is 2.5s)."
+      }
+    ],
+    "performance": {
+      "score": 76,
+      "lcp_ms": 5706.308068640847,
+      "cls": 0.0701609684978419,
+      "tbt_ms": 120,
+      "bytes": 711459
+    }
+  },
+  {
+    "id": "dmws",
+    "name": "DM Web Services",
+    "url": "https://dmwebservices.co.uk",
+    "checked_at": "2026-11-16T18:07:34.611603+00:00",
+    "findings": [
+      {
+        "severity": "medium",
+        "area": "meta_description",
+        "detail": "Meta description is 167 characters (ideal range: 50-160)."
+      }
+    ],
+    "performance": {
+      "score": 100,
+      "lcp_ms": 808.1132650000001,
+      "cls": 0,
+      "tbt_ms": 0,
+      "bytes": 28752
+    }
+  }
+]
