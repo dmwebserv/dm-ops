@@ -3,7 +3,7 @@
     "id": "lwp",
     "name": "LWP Painting & Decorating",
     "url": "https://lwppaintingdecorating.co.uk",
-    "checked_at": "2026-11-16T18:07:00.641597+00:00",
+    "checked_at": "2026-11-23T19:57:36.259851+00:00",
     "findings": [
       {
         "severity": "medium",
@@ -13,22 +13,22 @@
       {
         "severity": "medium",
         "area": "performance",
-        "detail": "Main content takes 3.3s to appear on mobile (Google's 'good' threshold is 2.5s)."
+        "detail": "Main content takes 3.2s to appear on mobile (Google's 'good' threshold is 2.5s)."
       }
     ],
     "performance": {
-      "score": 90,
-      "lcp_ms": 3331.551039352727,
-      "cls": 0,
+      "score": 93,
+      "lcp_ms": 3191.6904808040867,
+      "cls": 0.03059895347139314,
       "tbt_ms": 0,
-      "bytes": 702128
+      "bytes": 702066
     }
   },
   {
     "id": "kcm",
     "name": "KCM Cleaning",
     "url": "https://kcmcleaning.co.uk",
-    "checked_at": "2026-11-16T18:07:12.072646+00:00",
+    "checked_at": "2026-11-23T19:57:43.760311+00:00",
     "findings": [
       {
         "severity": "medium",
@@ -38,17 +38,17 @@
     ],
     "performance": {
       "score": 99,
-      "lcp_ms": 1532.164295,
+      "lcp_ms": 1531,
       "cls": 0.001219805736587805,
       "tbt_ms": 0,
-      "bytes": 70247
+      "bytes": 70233
     }
   },
   {
     "id": "hwj",
     "name": "HWJ Valets",
     "url": "https://hwjvalets.co.uk",
-    "checked_at": "2026-11-16T18:07:24.012389+00:00",
+    "checked_at": "2026-11-23T19:57:52.643096+00:00",
     "findings": [
       {
         "severity": "medium",
@@ -63,27 +63,27 @@
       {
         "severity": "medium",
         "area": "performance",
-        "detail": "Mobile performance score is 76/100 - there is room to make pages load faster on phones."
+        "detail": "Mobile performance score is 79/100 - there is room to make pages load faster on phones."
       },
       {
         "severity": "high",
         "area": "performance",
-        "detail": "Main content takes 5.7s to appear on mobile (Google's 'good' threshold is 2.5s)."
+        "detail": "Main content takes 5.1s to appear on mobile (Google's 'good' threshold is 2.5s)."
       }
     ],
     "performance": {
-      "score": 76,
-      "lcp_ms": 5706.308068640847,
+      "score": 79,
+      "lcp_ms": 5114.200302310512,
       "cls": 0.0701609684978419,
-      "tbt_ms": 120,
-      "bytes": 711459
+      "tbt_ms": 108,
+      "bytes": 712924
     }
   },
   {
     "id": "dmws",
     "name": "DM Web Services",
     "url": "https://dmwebservices.co.uk",
-    "checked_at": "2026-11-16T18:07:34.611603+00:00",
+    "checked_at": "2026-11-23T19:58:05.623571+00:00",
     "findings": [
       {
         "severity": "medium",
@@ -93,10 +93,10 @@
     ],
     "performance": {
       "score": 100,
-      "lcp_ms": 808.1132650000001,
+      "lcp_ms": 773.7696175,
       "cls": 0,
       "tbt_ms": 0,
-      "bytes": 28752
+      "bytes": 24085
     }
   }
 ]
