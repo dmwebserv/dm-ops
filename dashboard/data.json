@@ -10,48 +10,48 @@
       "name": "LWP Painting & Decorating",
       "url": "https://lwppaintingdecorating.co.uk",
       "status": "needs_review",
-      "ssl_days_left": 60,
-      "response_ms": 212,
+      "ssl_days_left": 53,
+      "response_ms": 235,
       "errors": [
         "Enquiry form endpoint responded 403 - submissions may not be delivered."
       ],
-      "checked_at": "2026-11-15T22:39:44.606213+00:00"
+      "checked_at": "2026-11-22T23:27:07.265247+00:00"
     },
     {
       "id": "kcm",
       "name": "KCM Cleaning",
       "url": "https://kcmcleaning.co.uk",
       "status": "needs_review",
-      "ssl_days_left": 64,
-      "response_ms": 189,
+      "ssl_days_left": 57,
+      "response_ms": 221,
       "errors": [
         "Enquiry form endpoint responded 403 - submissions may not be delivered."
       ],
-      "checked_at": "2026-11-15T22:39:47.152833+00:00"
+      "checked_at": "2026-11-22T23:27:09.803416+00:00"
     },
     {
       "id": "hwj",
       "name": "HWJ Valets",
       "url": "https://hwjvalets.co.uk",
       "status": "needs_review",
-      "ssl_days_left": 88,
-      "response_ms": 215,
+      "ssl_days_left": 81,
+      "response_ms": 204,
       "errors": [
         "Enquiry form endpoint responded 403 - submissions may not be delivered."
       ],
-      "checked_at": "2026-11-15T22:39:48.935422+00:00"
+      "checked_at": "2026-11-22T23:27:11.825715+00:00"
     },
     {
       "id": "dmws",
       "name": "DM Web Services",
       "url": "https://dmwebservices.co.uk",
       "status": "needs_review",
-      "ssl_days_left": 59,
-      "response_ms": 214,
+      "ssl_days_left": 52,
+      "response_ms": 208,
       "errors": [
         "Enquiry form endpoint responded 403 - submissions may not be delivered."
       ],
-      "checked_at": "2026-11-15T22:39:51.960559+00:00"
+      "checked_at": "2026-11-22T23:27:14.601529+00:00"
     }
   ],
   "history": {
@@ -59,34 +59,6 @@
     "checks": 236,
     "uptime_pct": 100.0,
     "daily": [
-      {
-        "date": "2026-10-17",
-        "pct": 100.0
-      },
-      {
-        "date": "2026-10-18",
-        "pct": 100.0
-      },
-      {
-        "date": "2026-10-19",
-        "pct": 100.0
-      },
-      {
-        "date": "2026-10-20",
-        "pct": 100.0
-      },
-      {
-        "date": "2026-10-21",
-        "pct": 100.0
-      },
-      {
-        "date": "2026-10-22",
-        "pct": 100.0
-      },
-      {
-        "date": "2026-10-23",
-        "pct": 100.0
-      },
       {
         "date": "2026-10-24",
         "pct": 100.0
@@ -178,6 +150,34 @@
       {
         "date": "2026-11-15",
         "pct": 100.0
+      },
+      {
+        "date": "2026-11-16",
+        "pct": 100.0
+      },
+      {
+        "date": "2026-11-17",
+        "pct": 100.0
+      },
+      {
+        "date": "2026-11-18",
+        "pct": 100.0
+      },
+      {
+        "date": "2026-11-19",
+        "pct": 100.0
+      },
+      {
+        "date": "2026-11-20",
+        "pct": 100.0
+      },
+      {
+        "date": "2026-11-21",
+        "pct": 100.0
+      },
+      {
+        "date": "2026-11-22",
+        "pct": 100.0
       }
     ]
   },
@@ -202,12 +202,12 @@
       "total": 2,
       "performance": {
         "score": 90,
-        "lcp_ms": 3327.7752489385302,
+        "lcp_ms": 3331.551039352727,
         "cls": 0,
-        "tbt_ms": 5,
-        "bytes": 702085
+        "tbt_ms": 0,
+        "bytes": 702128
       },
-      "checked_at": "2026-11-09T18:30:15.297769+00:00"
+      "checked_at": "2026-11-16T18:07:00.641597+00:00"
     },
     {
       "id": "kcm",
@@ -224,12 +224,12 @@
       "total": 1,
       "performance": {
         "score": 99,
-        "lcp_ms": 1503,
+        "lcp_ms": 1532.164295,
         "cls": 0.001219805736587805,
         "tbt_ms": 0,
-        "bytes": 70228
+        "bytes": 70247
       },
-      "checked_at": "2026-11-09T18:30:27.329619+00:00"
+      "checked_at": "2026-11-16T18:07:12.072646+00:00"
     },
     {
       "id": "hwj",
@@ -255,19 +255,19 @@
         {
           "severity": "medium",
           "area": "performance",
-          "detail": "Mobile performance score is 75/100 - there is room to make pages load faster on phones."
+          "detail": "Mobile performance score is 76/100 - there is room to make pages load faster on phones."
         }
       ],
       "low": [],
       "total": 4,
       "performance": {
-        "score": 75,
-        "lcp_ms": 5722.300260461448,
+        "score": 76,
+        "lcp_ms": 5706.308068640847,
         "cls": 0.0701609684978419,
-        "tbt_ms": 172,
-        "bytes": 711118
+        "tbt_ms": 120,
+        "bytes": 711459
       },
-      "checked_at": "2026-11-09T18:30:39.103153+00:00"
+      "checked_at": "2026-11-16T18:07:24.012389+00:00"
     },
     {
       "id": "dmws",
@@ -284,12 +284,12 @@
       "total": 1,
       "performance": {
         "score": 100,
-        "lcp_ms": 791,
+        "lcp_ms": 808.1132650000001,
         "cls": 0,
         "tbt_ms": 0,
-        "bytes": 28753
+        "bytes": 28752
       },
-      "checked_at": "2026-11-09T18:30:55.118835+00:00"
+      "checked_at": "2026-11-16T18:07:34.611603+00:00"
     }
   ],
   "competitors": {
@@ -373,14 +373,14 @@
       }
     ],
     "totals": null,
-    "fetched_at": "2026-11-15T15:56:59.622195+00:00"
+    "fetched_at": "2026-11-22T16:45:30.883303+00:00"
   },
   "reviews": {},
   "runs": {
     "analytics.yml": {
       "state": "success",
-      "when": "2026-11-15T15:57:15Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/43732678232"
+      "when": "2026-11-22T16:45:43Z",
+      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/45045595301"
     },
     "claude.yml": {
       "state": "success",
@@ -394,8 +394,8 @@
     },
     "dashboard.yml": {
       "state": "in_progress",
-      "when": "2026-11-16T16:49:15Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/43911679854"
+      "when": "2026-11-23T19:01:32Z",
+      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/45244526693"
     },
     "growth-report.yml": {
       "state": "success",
@@ -414,23 +414,23 @@
     },
     "reviews.yml": {
       "state": "success",
-      "when": "2026-11-16T16:26:52Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/43907532269"
+      "when": "2026-11-23T18:45:31Z",
+      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/45241719581"
     },
     "search-console.yml": {
       "state": "success",
-      "when": "2026-11-16T16:14:42Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/43905284735"
+      "when": "2026-11-23T18:35:38Z",
+      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/45240008653"
     },
     "seo-checks.yml": {
       "state": "success",
-      "when": "2026-11-09T18:31:10Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/42674452053"
+      "when": "2026-11-16T18:07:50Z",
+      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/43925403765"
     },
     "site-checks.yml": {
       "state": "success",
-      "when": "2026-11-15T22:40:01Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/43770499591"
+      "when": "2026-11-22T23:27:25Z",
+      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/45083298321"
     },
     "social-drafts.yml": {
       "state": "success",
