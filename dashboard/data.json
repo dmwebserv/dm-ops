@@ -10,48 +10,50 @@
       "name": "LWP Painting & Decorating",
       "url": "https://lwppaintingdecorating.co.uk",
       "status": "needs_review",
-      "ssl_days_left": 53,
-      "response_ms": 235,
+      "ssl_days_left": 46,
+      "response_ms": 201,
       "errors": [
         "Enquiry form endpoint responded 403 - submissions may not be delivered."
       ],
-      "checked_at": "2026-11-22T23:27:07.265247+00:00"
+      "checked_at": "2026-11-29T23:51:27.666373+00:00"
     },
     {
       "id": "kcm",
       "name": "KCM Cleaning",
       "url": "https://kcmcleaning.co.uk",
       "status": "needs_review",
-      "ssl_days_left": 57,
-      "response_ms": 221,
+      "ssl_days_left": 50,
+      "response_ms": 202,
       "errors": [
         "Enquiry form endpoint responded 403 - submissions may not be delivered."
       ],
-      "checked_at": "2026-11-22T23:27:09.803416+00:00"
+      "checked_at": "2026-11-29T23:51:30.665944+00:00"
     },
     {
       "id": "hwj",
       "name": "HWJ Valets",
       "url": "https://hwjvalets.co.uk",
       "status": "needs_review",
-      "ssl_days_left": 81,
-      "response_ms": 204,
+      "ssl_days_left": 74,
+      "response_ms": 210,
       "errors": [
-        "Enquiry form endpoint responded 403 - submissions may not be delivered."
+        "Client error: 404",
+        "1 broken link(s) found",
+        "No <form> tag detected on homepage"
       ],
-      "checked_at": "2026-11-22T23:27:11.825715+00:00"
+      "checked_at": "2026-11-29T23:51:33.017910+00:00"
     },
     {
       "id": "dmws",
       "name": "DM Web Services",
       "url": "https://dmwebservices.co.uk",
       "status": "needs_review",
-      "ssl_days_left": 52,
-      "response_ms": 208,
+      "ssl_days_left": 45,
+      "response_ms": 191,
       "errors": [
         "Enquiry form endpoint responded 403 - submissions may not be delivered."
       ],
-      "checked_at": "2026-11-22T23:27:14.601529+00:00"
+      "checked_at": "2026-11-29T23:51:34.167122+00:00"
     }
   ],
   "history": {
@@ -59,34 +61,6 @@
     "checks": 236,
     "uptime_pct": 100.0,
     "daily": [
-      {
-        "date": "2026-10-24",
-        "pct": 100.0
-      },
-      {
-        "date": "2026-10-25",
-        "pct": 100.0
-      },
-      {
-        "date": "2026-10-26",
-        "pct": 100.0
-      },
-      {
-        "date": "2026-10-27",
-        "pct": 100.0
-      },
-      {
-        "date": "2026-10-28",
-        "pct": 100.0
-      },
-      {
-        "date": "2026-10-29",
-        "pct": 100.0
-      },
-      {
-        "date": "2026-10-30",
-        "pct": 100.0
-      },
       {
         "date": "2026-10-31",
         "pct": 100.0
@@ -178,6 +152,34 @@
       {
         "date": "2026-11-22",
         "pct": 100.0
+      },
+      {
+        "date": "2026-11-23",
+        "pct": 100.0
+      },
+      {
+        "date": "2026-11-24",
+        "pct": 100.0
+      },
+      {
+        "date": "2026-11-25",
+        "pct": 100.0
+      },
+      {
+        "date": "2026-11-26",
+        "pct": 100.0
+      },
+      {
+        "date": "2026-11-27",
+        "pct": 100.0
+      },
+      {
+        "date": "2026-11-28",
+        "pct": 100.0
+      },
+      {
+        "date": "2026-11-29",
+        "pct": 100.0
       }
     ]
   },
@@ -195,19 +197,19 @@
         {
           "severity": "medium",
           "area": "performance",
-          "detail": "Main content takes 3.3s to appear on mobile (Google's 'good' threshold is 2.5s)."
+          "detail": "Main content takes 3.2s to appear on mobile (Google's 'good' threshold is 2.5s)."
         }
       ],
       "low": [],
       "total": 2,
       "performance": {
-        "score": 90,
-        "lcp_ms": 3331.551039352727,
-        "cls": 0,
+        "score": 93,
+        "lcp_ms": 3191.6904808040867,
+        "cls": 0.03059895347139314,
         "tbt_ms": 0,
-        "bytes": 702128
+        "bytes": 702066
       },
-      "checked_at": "2026-11-16T18:07:00.641597+00:00"
+      "checked_at": "2026-11-23T19:57:36.259851+00:00"
     },
     {
       "id": "kcm",
@@ -224,12 +226,12 @@
       "total": 1,
       "performance": {
         "score": 99,
-        "lcp_ms": 1532.164295,
+        "lcp_ms": 1531,
         "cls": 0.001219805736587805,
         "tbt_ms": 0,
-        "bytes": 70247
+        "bytes": 70233
       },
-      "checked_at": "2026-11-16T18:07:12.072646+00:00"
+      "checked_at": "2026-11-23T19:57:43.760311+00:00"
     },
     {
       "id": "hwj",
@@ -238,7 +240,7 @@
         {
           "severity": "high",
           "area": "performance",
-          "detail": "Main content takes 5.7s to appear on mobile (Google's 'good' threshold is 2.5s)."
+          "detail": "Main content takes 5.1s to appear on mobile (Google's 'good' threshold is 2.5s)."
         }
       ],
       "medium": [
@@ -255,19 +257,19 @@
         {
           "severity": "medium",
           "area": "performance",
-          "detail": "Mobile performance score is 76/100 - there is room to make pages load faster on phones."
+          "detail": "Mobile performance score is 79/100 - there is room to make pages load faster on phones."
         }
       ],
       "low": [],
       "total": 4,
       "performance": {
-        "score": 76,
-        "lcp_ms": 5706.308068640847,
+        "score": 79,
+        "lcp_ms": 5114.200302310512,
         "cls": 0.0701609684978419,
-        "tbt_ms": 120,
-        "bytes": 711459
+        "tbt_ms": 108,
+        "bytes": 712924
       },
-      "checked_at": "2026-11-16T18:07:24.012389+00:00"
+      "checked_at": "2026-11-23T19:57:52.643096+00:00"
     },
     {
       "id": "dmws",
@@ -284,12 +286,12 @@
       "total": 1,
       "performance": {
         "score": 100,
-        "lcp_ms": 808.1132650000001,
+        "lcp_ms": 773.7696175,
         "cls": 0,
         "tbt_ms": 0,
-        "bytes": 28752
+        "bytes": 24085
       },
-      "checked_at": "2026-11-16T18:07:34.611603+00:00"
+      "checked_at": "2026-11-23T19:58:05.623571+00:00"
     }
   ],
   "competitors": {
@@ -373,14 +375,14 @@
       }
     ],
     "totals": null,
-    "fetched_at": "2026-11-22T16:45:30.883303+00:00"
+    "fetched_at": "2026-11-29T17:15:38.271977+00:00"
   },
   "reviews": {},
   "runs": {
     "analytics.yml": {
       "state": "success",
-      "when": "2026-11-22T16:45:43Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/45045595301"
+      "when": "2026-11-29T17:15:52Z",
+      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/46288582947"
     },
     "claude.yml": {
       "state": "success",
@@ -394,8 +396,8 @@
     },
     "dashboard.yml": {
       "state": "in_progress",
-      "when": "2026-11-23T19:01:32Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/45244526693"
+      "when": "2026-11-30T20:00:04Z",
+      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/46501295130"
     },
     "growth-report.yml": {
       "state": "success",
@@ -414,23 +416,23 @@
     },
     "reviews.yml": {
       "state": "success",
-      "when": "2026-11-23T18:45:31Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/45241719581"
+      "when": "2026-11-30T19:44:38Z",
+      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/46498516086"
     },
     "search-console.yml": {
       "state": "success",
-      "when": "2026-11-23T18:35:38Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/45240008653"
+      "when": "2026-11-30T19:36:18Z",
+      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/46497009269"
     },
     "seo-checks.yml": {
       "state": "success",
-      "when": "2026-11-16T18:07:50Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/43925403765"
+      "when": "2026-11-23T19:58:19Z",
+      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/45254295669"
     },
     "site-checks.yml": {
       "state": "success",
-      "when": "2026-11-22T23:27:25Z",
-      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/45083298321"
+      "when": "2026-11-29T23:51:47Z",
+      "url": "https://github.com/dmwebserv/dm-ops/actions/runs/46325545702"
     },
     "social-drafts.yml": {
       "state": "success",
