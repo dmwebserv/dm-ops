@@ -1,32 +1,31 @@
 {
-  "checked_at": "2026-11-01T13:01:26.966486+00:00",
-  "date": "2026-11-01",
+  "checked_at": "2026-12-02T01:53:08.898176+00:00",
+  "date": "2026-12-02",
   "competitors": [
     {
       "name": "RIOT Studio",
       "url": "https://riotcolchester.com/pricing",
-      "status": "changed",
-      "compared_to": "2026-10-01",
+      "status": "unchanged",
+      "compared_to": "2026-11-01",
       "lines_captured": 65,
-      "added_count": 1,
+      "added_count": 0,
       "removed_count": 0,
-      "added": [
-        "Certified & trusted partners"
-      ],
+      "added": [],
       "removed": [],
       "truncated": false
     },
     {
       "name": "Chris Allen",
       "url": "https://achris.co.uk/services/",
-      "status": "error",
-      "error": "HTTP 403"
+      "status": "baseline",
+      "compared_to": null,
+      "lines_captured": 50
     },
     {
       "name": "Patrick Stephen Ltd",
       "url": "https://www.patrickstephen.co.uk/design-print-clacton-on-sea",
       "status": "unchanged",
-      "compared_to": "2026-10-01",
+      "compared_to": "2026-11-01",
       "lines_captured": 56,
       "added_count": 0,
       "removed_count": 0,
