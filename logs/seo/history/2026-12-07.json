@@ -1,0 +1,81 @@
+[
+  {
+    "id": "lwp",
+    "name": "LWP Painting & Decorating",
+    "url": "https://lwppaintingdecorating.co.uk",
+    "checked_at": "2026-12-07T21:31:56.303099+00:00",
+    "findings": [
+      {
+        "severity": "medium",
+        "area": "meta_description",
+        "detail": "Meta description is 206 characters (ideal range: 50-160)."
+      },
+      {
+        "severity": "medium",
+        "area": "performance",
+        "detail": "Main content takes 2.6s to appear on mobile (Google's 'good' threshold is 2.5s)."
+      }
+    ],
+    "performance": {
+      "score": 95,
+      "lcp_ms": 2649.78051541677,
+      "cls": 0,
+      "tbt_ms": 0,
+      "bytes": 702062
+    }
+  },
+  {
+    "id": "kcm",
+    "name": "KCM Cleaning",
+    "url": "https://kcmcleaning.co.uk",
+    "checked_at": "2026-12-07T21:32:05.197714+00:00",
+    "findings": [
+      {
+        "severity": "medium",
+        "area": "meta_description",
+        "detail": "Meta description is 212 characters (ideal range: 50-160)."
+      }
+    ],
+    "performance": {
+      "score": 99,
+      "lcp_ms": 1502,
+      "cls": 0.001219805736587805,
+      "tbt_ms": 0,
+      "bytes": 70251
+    }
+  },
+  {
+    "id": "hwj",
+    "name": "HWJ Valets",
+    "url": "https://hwjvalets.co.uk",
+    "checked_at": "2026-12-07T21:32:14.992123+00:00",
+    "findings": [
+      {
+        "severity": "high",
+        "area": "availability",
+        "detail": "Homepage did not load - SEO checks skipped."
+      }
+    ],
+    "performance": {
+      "score": 100,
+      "lcp_ms": 820,
+      "cls": 0,
+      "tbt_ms": 0,
+      "bytes": 5780
+    }
+  },
+  {
+    "id": "dmws",
+    "name": "DM Web Services",
+    "url": "https://dmwebservices.co.uk",
+    "checked_at": "2026-12-07T21:32:24.379200+00:00",
+    "findings": [],
+    "performance": {
+      "score": 100,
+      "lcp_ms": 962.73884,
+      "cls": 0.0007034842613591562,
+      "tbt_ms": 11,
+      "bytes": 97561
+    }
+  }
+]
