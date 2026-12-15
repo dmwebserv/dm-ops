@@ -3,7 +3,7 @@
     "id": "lwp",
     "name": "LWP Painting & Decorating",
     "url": "https://lwppaintingdecorating.co.uk",
-    "checked_at": "2026-12-07T21:31:56.303099+00:00",
+    "checked_at": "2026-12-15T04:41:24.886848+00:00",
     "findings": [
       {
         "severity": "medium",
@@ -17,18 +17,18 @@
       }
     ],
     "performance": {
-      "score": 95,
-      "lcp_ms": 2649.78051541677,
-      "cls": 0,
+      "score": 97,
+      "lcp_ms": 2577.4312806079342,
+      "cls": 0.03059895347139314,
       "tbt_ms": 0,
-      "bytes": 702062
+      "bytes": 701865
     }
   },
   {
     "id": "kcm",
     "name": "KCM Cleaning",
     "url": "https://kcmcleaning.co.uk",
-    "checked_at": "2026-12-07T21:32:05.197714+00:00",
+    "checked_at": "2026-12-15T04:41:32.613829+00:00",
     "findings": [
       {
         "severity": "medium",
@@ -37,18 +37,18 @@
       }
     ],
     "performance": {
-      "score": 99,
+      "score": 100,
       "lcp_ms": 1502,
       "cls": 0.001219805736587805,
       "tbt_ms": 0,
-      "bytes": 70251
+      "bytes": 70245
     }
   },
   {
     "id": "hwj",
     "name": "HWJ Valets",
     "url": "https://hwjvalets.co.uk",
-    "checked_at": "2026-12-07T21:32:14.992123+00:00",
+    "checked_at": "2026-12-15T04:41:40.690087+00:00",
     "findings": [
       {
         "severity": "high",
@@ -58,24 +58,24 @@
     ],
     "performance": {
       "score": 100,
-      "lcp_ms": 820,
+      "lcp_ms": 792,
       "cls": 0,
       "tbt_ms": 0,
-      "bytes": 5780
+      "bytes": 5759
     }
   },
   {
     "id": "dmws",
     "name": "DM Web Services",
     "url": "https://dmwebservices.co.uk",
-    "checked_at": "2026-12-07T21:32:24.379200+00:00",
+    "checked_at": "2026-12-15T04:41:46.732962+00:00",
     "findings": [],
     "performance": {
-      "score": 100,
-      "lcp_ms": 962.73884,
-      "cls": 0.0007034842613591562,
-      "tbt_ms": 11,
-      "bytes": 97561
+      "score": 99,
+      "lcp_ms": 939,
+      "cls": 0.06868367392324451,
+      "tbt_ms": 0,
+      "bytes": 97615
     }
   }
 ]
