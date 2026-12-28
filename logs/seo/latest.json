@@ -3,32 +3,27 @@
     "id": "lwp",
     "name": "LWP Painting & Decorating",
     "url": "https://lwppaintingdecorating.co.uk",
-    "checked_at": "2026-12-21T17:41:19.048220+00:00",
+    "checked_at": "2026-12-28T18:44:40.750466+00:00",
     "findings": [
       {
         "severity": "medium",
         "area": "meta_description",
         "detail": "Meta description is 206 characters (ideal range: 50-160)."
-      },
-      {
-        "severity": "medium",
-        "area": "performance",
-        "detail": "Main content takes 2.6s to appear on mobile (Google's 'good' threshold is 2.5s)."
       }
     ],
     "performance": {
       "score": 97,
-      "lcp_ms": 2565.487325728133,
+      "lcp_ms": 2492.040198528126,
       "cls": 0.03059895347139314,
       "tbt_ms": 0,
-      "bytes": 701890
+      "bytes": 701896
     }
   },
   {
     "id": "kcm",
     "name": "KCM Cleaning",
     "url": "https://kcmcleaning.co.uk",
-    "checked_at": "2026-12-21T17:41:26.993140+00:00",
+    "checked_at": "2026-12-28T18:44:48.888412+00:00",
     "findings": [
       {
         "severity": "medium",
@@ -38,17 +33,17 @@
     ],
     "performance": {
       "score": 100,
-      "lcp_ms": 1502,
+      "lcp_ms": 1531.1933199999999,
       "cls": 0.001219805736587805,
       "tbt_ms": 0,
-      "bytes": 70222
+      "bytes": 70229
     }
   },
   {
     "id": "hwj",
     "name": "HWJ Valets",
     "url": "https://hwjvalets.co.uk",
-    "checked_at": "2026-12-21T17:41:34.273361+00:00",
+    "checked_at": "2026-12-28T18:44:55.652576+00:00",
     "findings": [
       {
         "severity": "high",
@@ -68,14 +63,14 @@
     "id": "dmws",
     "name": "DM Web Services",
     "url": "https://dmwebservices.co.uk",
-    "checked_at": "2026-12-21T17:41:40.759086+00:00",
+    "checked_at": "2026-12-28T18:45:01.878399+00:00",
     "findings": [],
     "performance": {
       "score": 99,
-      "lcp_ms": 940,
-      "cls": 0.06836374220745173,
+      "lcp_ms": 901,
+      "cls": 0.06868367392324451,
       "tbt_ms": 0,
-      "bytes": 97572
+      "bytes": 97599
     }
   }
 ]
