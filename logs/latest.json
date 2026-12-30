@@ -3,11 +3,11 @@
     "id": "lwp",
     "name": "LWP Painting & Decorating",
     "url": "https://lwppaintingdecorating.co.uk",
-    "checked_at": "2026-12-29T23:18:03.406316+00:00",
+    "checked_at": "2026-12-30T15:42:20.969779+00:00",
     "status": "needs_review",
     "http_status": 200,
-    "response_time_ms": 263,
-    "ssl_days_left": 76,
+    "response_time_ms": 162,
+    "ssl_days_left": 75,
     "domain_days_left": 167,
     "broken_links": [],
     "broken_links_deep": [],
@@ -20,23 +20,23 @@
       "success_page_ok": true,
       "spam_protection": true,
       "issues": [
-        "Enquiry form endpoint responded 403 - submissions may not be delivered."
+        "Enquiry form endpoint could not be reached - submissions may not be delivered."
       ]
     },
     "errors": [
-      "Enquiry form endpoint responded 403 - submissions may not be delivered."
+      "Enquiry form endpoint could not be reached - submissions may not be delivered."
     ]
   },
   {
     "id": "kcm",
     "name": "KCM Cleaning",
     "url": "https://kcmcleaning.co.uk",
-    "checked_at": "2026-12-29T23:18:05.172827+00:00",
+    "checked_at": "2026-12-30T15:42:22.897497+00:00",
     "status": "needs_review",
     "http_status": 200,
-    "response_time_ms": 116,
-    "ssl_days_left": 81,
-    "domain_days_left": 170,
+    "response_time_ms": 213,
+    "ssl_days_left": 80,
+    "domain_days_left": 169,
     "broken_links": [],
     "broken_links_deep": [],
     "pages_checked": 2,
@@ -48,23 +48,23 @@
       "success_page_ok": true,
       "spam_protection": true,
       "issues": [
-        "Enquiry form endpoint responded 403 - submissions may not be delivered."
+        "Enquiry form endpoint could not be reached - submissions may not be delivered."
       ]
     },
     "errors": [
-      "Enquiry form endpoint responded 403 - submissions may not be delivered."
+      "Enquiry form endpoint could not be reached - submissions may not be delivered."
     ]
   },
   {
     "id": "hwj",
     "name": "HWJ Valets",
     "url": "https://hwjvalets.co.uk",
-    "checked_at": "2026-12-29T23:18:06.559666+00:00",
+    "checked_at": "2026-12-30T15:42:23.924231+00:00",
     "status": "needs_review",
     "http_status": 404,
-    "response_time_ms": 131,
-    "ssl_days_left": 44,
-    "domain_days_left": 259,
+    "response_time_ms": 74,
+    "ssl_days_left": 43,
+    "domain_days_left": 258,
     "broken_links": [
       {
         "url": "https://hwjvalets.co.uk/",
@@ -92,12 +92,12 @@
     "id": "dmws",
     "name": "DM Web Services",
     "url": "https://dmwebservices.co.uk",
-    "checked_at": "2026-12-29T23:18:07.445905+00:00",
+    "checked_at": "2026-12-30T15:42:24.720292+00:00",
     "status": "needs_review",
     "http_status": 200,
-    "response_time_ms": 118,
-    "ssl_days_left": 76,
-    "domain_days_left": 170,
+    "response_time_ms": 333,
+    "ssl_days_left": 75,
+    "domain_days_left": 169,
     "broken_links": [],
     "broken_links_deep": [],
     "pages_checked": 6,
@@ -109,11 +109,11 @@
       "success_page_ok": true,
       "spam_protection": true,
       "issues": [
-        "Enquiry form endpoint responded 403 - submissions may not be delivered."
+        "Enquiry form endpoint could not be reached - submissions may not be delivered."
       ]
     },
     "errors": [
-      "Enquiry form endpoint responded 403 - submissions may not be delivered."
+      "Enquiry form endpoint could not be reached - submissions may not be delivered."
     ]
   }
 ]
